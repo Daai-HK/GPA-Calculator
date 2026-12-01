@@ -5,79 +5,595 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VMA GPA Calculator</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f6f7fb;color:#17181c}
-header{padding:28px 6%;background:#fff;border-bottom:1px solid #e8e8ee;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.logo{font-size:24px;font-weight:800}.logo span{font-weight:400;color:#777}
-main{max-width:1200px;margin:32px auto;padding:0 20px}
-.hero{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:25px}.hero h1{font-size:38px;margin:0 0 8px}.hero p{color:#70727a;margin:0}
-.controls{display:flex;gap:10px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:650;cursor:pointer}.primary{background:#17181c;color:#fff}.light{background:#fff;border:1px solid #ddd}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.card{background:#fff;border:1px solid #e7e7ed;border-radius:16px;padding:20px}.label{color:#747680;font-size:13px}.value{font-size:30px;font-weight:800;margin-top:5px}
-.panel{background:#fff;border:1px solid #e7e7ed;border-radius:16px;padding:20px;margin-bottom:20px}.panel h2{margin:0 0 16px;font-size:19px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eee}th{font-size:12px;color:#777;text-transform:uppercase}td input,td select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;background:#fff}
-.delete{border:0;background:transparent;cursor:pointer;font-size:17px}.empty{text-align:center;color:#777;padding:30px}
-.footer-note{color:#777;font-size:13px}.site-credit{text-align:center;margin:28px 0 4px;color:#9a9ba2;font-size:12px}.header-tools,.language,.scale{display:flex;gap:8px;align-items:center}.header-tools{flex-wrap:wrap;justify-content:flex-end}.language select,.scale select{padding:9px;border-radius:8px;border:1px solid #ddd;background:#fff}.help-btn{padding:9px 12px}.code-column{width:110px}.course-code{min-width:86px}.catalog-search{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:9px;font:inherit;margin:4px 0 14px}.catalog-list{max-height:min(58vh,520px);overflow:auto;border:1px solid #eee;border-radius:10px}.catalog-list table{min-width:540px}.catalog-meta{margin:-4px 0 12px;color:#70727a;font-size:13px}.catalog-empty{padding:22px;text-align:center;color:#777}
-@media(max-width:800px){header{align-items:flex-start}.header-tools{justify-content:flex-start}.grid{grid-template-columns:repeat(2,1fr)}.hero{display:block}.controls{margin-top:15px}.panel{overflow:auto}}
-.import-panel{margin-bottom:20px}.import-grid textarea{width:100%;min-height:180px;resize:vertical;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit}.import-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.preview{margin-top:16px;overflow:auto}.preview table{min-width:650px}.preview .preview-credit{min-width:120px}.preview tr.credit-unmatched td{background:#fff1f1}.preview tr.credit-unmatched td:first-child{box-shadow:inset 3px 0 #cf3f3f}.status{margin-top:10px;color:#70727a;font-size:13px}.warning{color:#9a5b00}.success{color:#176b3a}</style>
-<style>.import-choice-backdrop{position:fixed;inset:0;background:rgba(23,24,28,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.import-choice-dialog{width:min(440px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 18px 55px rgba(0,0,0,.2)}.import-choice-dialog h3{margin:0 0 8px;font-size:20px}.import-choice-dialog p{margin:0;color:#70727a;line-height:1.5}.import-choice-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}.danger{background:#b42318;color:#fff}</style>
+:root{
+  --bg:#F5F3EE;
+  --surface:#FFFFFF;
+  --surface-2:#FBFAF7;
+  --line:#E7E3DC;
+  --line-soft:#EFEBE4;
+  --line-strong:#D9D2C7;
+  --text:#55534D;
+  --muted:#89857D;
+  --faint:#A9A39A;
+  --hover:#F1EDE6;
+  --hover-strong:#E8E3DA;
+  --accent:#B49A7C;
+  --accent-hover:#A88F71;
+  --accent-soft:#E8E3DA;
+  --accent-ring:rgba(180,154,124,.24);
+  --on-accent:#3F3D38;
+  --success:#6F7D64;
+  --danger:#B07A6A;
+  --warn:#A88F71;
+  --field-bg:#FBFAF7;
+  --field-line:#E7E3DC;
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-xs:8px;
+  --shadow:0 1px 2px rgba(85,83,77,.04),0 1px 1px rgba(85,83,77,.02);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent-soft)}
+.hidden-scale,.hidden-language{display:none}
+
+/* header */
+.site-header{
+  position:sticky;top:0;z-index:30;
+  background:rgba(245,243,238,.88);
+  backdrop-filter:saturate(1.1) blur(14px);
+  -webkit-backdrop-filter:saturate(1.1) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  max-width:1440px;margin:0 auto;padding:0 40px;min-height:68px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:14px;font-weight:700;letter-spacing:-.02em;
+  box-shadow:0 1px 2px rgba(85,83,77,.12);flex:0 0 auto;
+}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.brand-sub{font-size:12px;color:var(--muted);font-weight:400;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.header-links{display:flex;align-items:center;gap:1px}
+.link-btn{
+  border:0;background:transparent;color:var(--muted);font-size:12px;
+  padding:7px 9px;border-radius:var(--radius-xs);cursor:pointer;
+  transition:color .15s,background .15s;
+}
+.link-btn:hover{color:var(--text);background:var(--hover)}
+.link-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent-ring)}
+
+/* language switcher */
+.language-switch{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:3px 5px 3px 9px;border:1px solid var(--line);border-radius:11px;
+  background:rgba(255,255,255,.55);
+  transition:background .15s,border-color .15s;
+}
+.language-switch:hover{background:rgba(255,255,255,.82);border-color:var(--line-strong)}
+.globe{width:15px;height:15px;color:var(--accent);flex:0 0 auto}
+.language-label{
+  font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;letter-spacing:.01em;
+}
+.lang-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;background:var(--hover);border:1px solid var(--line-soft);border-radius:8px}
+.lang-btn{
+  border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:600;
+  padding:5px 9px;border-radius:6px;cursor:pointer;line-height:1.2;min-width:44px;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.lang-btn:hover{color:var(--text);background:rgba(255,255,255,.7)}
+.lang-btn.active{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 2px rgba(85,83,77,.12)}
+.lang-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent-ring)}
+
+/* scale + term segmented */
+.scale-label{
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin-left:6px;
+}
+.scale-switch,.term-switch{
+  display:inline-flex;align-items:center;gap:2px;padding:2px;
+  background:var(--hover);border:1px solid var(--line);border-radius:9px;
+}
+.scale-btn,.term-btn{
+  border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:600;
+  padding:5px 10px;border-radius:7px;cursor:pointer;line-height:1.2;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.scale-btn:hover,.term-btn:hover{color:var(--text);background:rgba(255,255,255,.55)}
+.scale-btn.active,.term-btn.active{
+  background:var(--accent);color:#fff;
+  box-shadow:0 1px 2px rgba(48,40,33,.15);
+}
+.scale-btn:focus-visible,.term-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent-ring)}
+
+/* layout */
+.shell{max-width:1440px;margin:0 auto;padding:40px 40px 64px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px}
+.page-title h1{font-size:27px;font-weight:650;letter-spacing:-.03em;margin:0 0 6px;color:var(--text)}
+.page-title p{font-size:13px;color:var(--muted);margin:0;max-width:56ch}
+.page-actions{display:flex;gap:8px;flex-shrink:0}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:38px;padding:0 16px;border-radius:9px;border:1px solid transparent;
+  font-size:13px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--text)}
+.btn.ghost:hover{background:var(--hover);border-color:var(--line-strong)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent-ring)}
+.icon-btn{
+  width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  border-radius:var(--radius-xs);font-size:18px;line-height:1;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent-ring)}
+
+/* panels */
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;margin-bottom:20px;box-shadow:var(--shadow);
+}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.panel-head h2{font-size:15px;font-weight:650;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:8px;color:var(--text)}
+.panel-note{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.55;max-width:62ch}
+.count-pill{
+  display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;
+  padding:0 7px;border-radius:999px;background:var(--hover);color:var(--muted);
+  font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+}
+.term-badge{
+  font-size:11px;color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px;background:var(--surface-2);white-space:nowrap;
+}
+
+/* dashboard */
+.dashboard{
+  display:grid;grid-template-columns:1.45fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  margin-bottom:20px;box-shadow:var(--shadow);
+}
+.dash-main{background:var(--surface);padding:22px 26px 26px}
+.dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.hero-eyebrow{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hero-value{
+  font-size:56px;font-weight:700;letter-spacing:-.045em;line-height:1;
+  margin:10px 0 10px;color:var(--text);font-variant-numeric:tabular-nums;
+}
+.hero-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dash-side{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.stat{
+  background:var(--surface);padding:15px 17px;min-height:92px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.stat.active{box-shadow:inset 2px 0 0 var(--accent)}
+.stat.active .stat-label{color:var(--text)}
+.stat-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stat-value{font-size:21px;font-weight:650;letter-spacing:-.02em;margin-top:6px;color:var(--text);font-variant-numeric:tabular-nums}
+.stat-sub{font-size:11px;color:var(--faint);margin-top:4px}
+
+/* course table */
+.table-wrap{overflow-x:auto}
+.course-table{width:100%;border-collapse:collapse;min-width:800px;table-layout:fixed}
+.course-table th{
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);text-align:left;padding:0 8px 9px;white-space:nowrap;
+  border-bottom:1px solid var(--line);
+}
+.course-table td{padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.course-table tbody tr:last-child td{border-bottom:0}
+.course-table tbody tr{background:var(--surface);transition:background .15s}
+.course-table tbody tr:hover{background:var(--surface-2)}
+.th-course{width:46%}
+.th-code{width:9%}
+.th-term{width:9%}
+.th-grade{width:13%}
+.th-credits{width:9%}
+.th-points{width:9%}
+.th-action{width:5%}
+.field{
+  width:100%;min-width:0;border:1px solid var(--field-line);background:var(--field-bg);
+  border-radius:var(--radius-xs);padding:8px 9px;font:inherit;font-size:13px;color:var(--text);
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.field:hover{border-color:var(--line-strong);background:var(--surface)}
+.field:focus{outline:none;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring)}
+.field::placeholder{color:var(--faint)}
+.field-name{font-weight:500}
+.field-code{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.field-grade{flex:1 1 auto;min-width:0;text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
+.field-credits{text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
+.field-term{font-size:12px;color:var(--muted);appearance:none;-webkit-appearance:none;padding-right:24px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2389857D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 7px center;
+}
+.grade-cell{display:flex;align-items:center;gap:5px;min-width:0}
+.grade-status{flex:0 0 auto;font-size:11px;font-weight:600;color:var(--faint);min-width:24px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grade-status.is-progress{min-width:0;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--text);font-size:10px}
+.points{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.points .badge{font-size:10px}
+.delete{
+  width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+  border:0;background:transparent;border-radius:7px;color:var(--text);opacity:.3;
+  cursor:pointer;transition:opacity .15s,background .15s,color .15s;
+}
+.delete:hover{opacity:1;color:var(--danger);background:var(--hover)}
+.delete:focus-visible{opacity:1;outline:none;box-shadow:0 0 0 2px var(--accent-ring)}
+.add-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  margin-top:14px;padding:11px;border:1px dashed var(--line-strong);border-radius:var(--radius-sm);
+  background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.add-row:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.add-row:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent-ring)}
+.empty{padding:38px 20px;text-align:center;color:var(--muted);font-size:13px}
+
+/* import */
+.import-panel .panel-head{margin-bottom:0}
+#gradesText{
+  width:100%;min-height:170px;resize:vertical;margin-top:14px;padding:14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  font:inherit;font-size:12px;line-height:1.6;color:var(--text);
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+#gradesText:hover{background:var(--surface)}
+#gradesText:focus{outline:none;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring)}
+.import-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.status{font-size:12px;color:var(--muted);margin-top:10px}
+.status.warning{color:var(--warn)}
+.status.success{color:var(--success)}
+.preview{margin-top:16px;overflow-x:auto}
+.preview h3{font-size:13px;font-weight:650;margin:0 0 10px;color:var(--text)}
+.preview table{width:100%;border-collapse:collapse;min-width:660px}
+.preview th{
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);text-align:left;padding:0 8px 8px;white-space:nowrap;border-bottom:1px solid var(--line);
+}
+.preview td{padding:8px;border-bottom:1px solid var(--line-soft);font-size:12px;vertical-align:middle}
+.preview tbody tr:last-child td{border-bottom:0}
+.preview .preview-credit{
+  width:84px;padding:6px 7px;border:1px solid var(--field-line);border-radius:7px;
+  background:var(--field-bg);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;
+}
+.preview .preview-credit:focus{outline:none;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring)}
+.preview tr.credit-unmatched td{background:#F6EEEA}
+.preview tr.credit-unmatched td:first-child{box-shadow:inset 2px 0 0 var(--danger)}
+.badge{
+  display:inline-block;padding:2px 7px;border-radius:999px;background:var(--hover);
+  color:var(--muted);font-size:10px;font-weight:600;white-space:nowrap;
+}
+.badge.new{background:var(--accent-soft);color:var(--text)}
+.badge.warn{background:#F3E7E2;color:var(--danger)}
+.credit-unmatched .preview-credit{border-color:#E3D1C9}
+
+/* footer */
+.footer-note{font-size:11px;color:var(--faint);line-height:1.7;margin:22px 0 0}
+.site-credit{text-align:center;font-size:10px;color:var(--faint);margin:28px 0 0;letter-spacing:.02em}
+
+/* dialogs */
+.import-choice-backdrop{
+  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(85,83,77,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.import-choice-dialog{
+  width:min(460px,100%);max-height:86vh;overflow:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:24px;box-shadow:0 30px 80px rgba(85,83,77,.16);
+}
+.import-choice-dialog h3{font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0;color:var(--text)}
+.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:10px}
+.dialog-lede{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.guide-step{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.guide-step strong{display:block;font-size:12px;font-weight:650;margin-bottom:4px;color:var(--text)}
+.guide-step p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.import-choice-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;flex-wrap:wrap}
+.catalog-meta{font-size:11px;color:var(--faint);margin:8px 0 12px;line-height:1.5}
+.catalog-search{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface-2);font:inherit;font-size:12px;margin-bottom:10px;
+}
+.catalog-search:focus{outline:none;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring)}
+.catalog-list{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.catalog-list table{width:100%;border-collapse:collapse;min-width:520px}
+.catalog-list th{
+  position:sticky;top:0;background:var(--surface);z-index:1;
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+  text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);
+}
+.catalog-list td{padding:9px 10px;border-bottom:1px solid var(--line-soft);font-size:12px}
+.catalog-list tbody tr:last-child td{border-bottom:0}
+.catalog-list tbody tr:hover td{background:var(--surface-2)}
+.catalog-empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:12px}
+
+
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+
+/* disabled */
+.btn:disabled,.icon-btn:disabled,.scale-btn:disabled,.lang-btn:disabled,.term-btn:disabled,.delete:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+.field:disabled{opacity:.6;cursor:not-allowed;background:var(--hover)}
+
+/* motion */
+@keyframes rowIn{from{transform:translateY(3px)}to{transform:none}}
+.course-row{animation:rowIn .18s ease-out}
+.course-row.removing{opacity:0;transition:opacity .15s ease}
+@keyframes bump{0%{opacity:.55;transform:translateY(2px)}100%{opacity:1;transform:none}}
+.bump{animation:bump .18s ease-out}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* responsive */
+@media (max-width:900px){
+  .header-inner{padding:10px 20px;flex-wrap:wrap;min-height:0;gap:10px}
+  .header-actions{width:100%;justify-content:flex-start;flex-wrap:wrap}
+  .header-links{order:3;width:100%}
+  .language-switch{order:1}
+  .scale-label{order:2;margin-left:0}
+  .scale-switch{order:2}
+  .shell{padding:30px 20px 46px}
+  .page-head{display:block}
+  .page-actions{margin-top:16px}
+  .dashboard{grid-template-columns:1fr}
+  .dash-main{padding:20px 20px 22px}
+  .hero-value{font-size:48px}
+  .course-table{min-width:760px}
+}
+@media (max-width:800px){
+  .table-wrap{overflow:visible}
+  .course-table{min-width:0;display:block;border-collapse:separate}
+  .course-table thead{display:none}
+  .course-table tbody{display:block}
+  .course-table tr{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:12px;margin-bottom:10px}
+  .course-table tbody tr:last-child td{border-bottom:0}
+  .course-table td{display:block;border:0;padding:0;min-width:0}
+  .course-table td::before{content:attr(data-label);display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:3px}
+  .course-table td.cell-course{grid-column:1/-1}
+  .course-table td.cell-action{grid-column:2;justify-self:end;align-self:end}
+  .course-table td.cell-action::before{content:"";margin:0}
+  .course-table td.cell-points{align-self:end}
+  .course-table tbody tr:hover{background:var(--surface)}
+  .course-table .delete{width:36px;height:36px}
+}
+@media (max-width:560px){
+  .dash-side{grid-template-columns:1fr 1fr}
+  .page-actions{display:grid;grid-template-columns:1fr;gap:8px}
+  .page-actions .btn{width:100%;min-height:42px}
+  .hero-value{font-size:44px}
+  .brand-sub{display:none}
+  .language-switch{width:auto}
+  .lang-btn{min-height:32px}
+  .scale-label{display:none}
+  .scale-switch{order:2}
+  .scale-btn{min-height:32px;padding:6px 12px}
+  .term-btn{min-height:30px;padding:6px 12px}
+  .delete{width:34px;height:34px}
+  .add-row{padding:13px}
+}
+
+</style>
 </head>
 <body>
-<header><div class="logo">VMA <span>GPA Calculator</span></div><div class="header-tools"><button class="btn light help-btn" type="button" onclick="openGuide()" data-i18n="guide">Guide</button><button class="btn light help-btn" type="button" onclick="openCatalog()" data-i18n="courseCatalog">Course Catalog</button><div class="language"><span data-i18n="language">Language</span><select id="language" onchange="setLanguage(this.value)"><option value="en">English</option><option value="zh">中文</option></select></div><div class="scale"><span data-i18n="scale">Scale</span><select id="scale"><option value="4.3">4.3</option><option value="4">4.0</option></select></div></div></header>
-<main>
-<section class="hero"><div><h1 data-i18n="heroTitle">Your academic snapshot</h1><p data-i18n="heroSubtitle">Track courses, credits, grades, and calculate your GPA instantly.</p></div><div class="controls"><button class="btn light" onclick="resetData()" data-i18n="reset">Reset</button><button class="btn light" onclick="addCourse()" data-i18n="addCourse">+ Add course</button><button class="btn primary" onclick="toggleImporter()" data-i18n="importPowerSchool">Import from PowerSchool</button></div></section>
-<section class="panel import-panel" id="importer" style="display:none">
-<h2 data-i18n="importTitle">Import from PowerSchool</h2>
-<p class="footer-note" data-i18n="importNote">Paste PowerSchool grades. Credits are matched from the built-in 2026–2027 course database.</p>
-<div class="import-grid">
-<div><div class="label" data-i18n="powerSchoolGrades">PowerSchool Grades</div><textarea id="gradesText" data-i18n-placeholder="gradesPlaceholder" placeholder="Paste the copied PowerSchool grades page here..."></textarea></div>
-</div>
-<div class="import-actions"><button class="btn primary" onclick="parsePowerSchool()" data-i18n="detectCourses">Detect Courses</button><button class="btn light" onclick="clearImporter()" data-i18n="clear">Clear</button></div>
-<div id="importStatus" class="status"></div>
-<div id="preview" class="preview"></div>
-</section>
-<section class="grid">
-<div class="card"><div class="label" data-i18n="cumulativeGpa">Cumulative GPA</div><div class="value" id="gpa">0.00</div></div>
-<div class="card"><div class="label" data-i18n="totalCredits">Total credits</div><div class="value" id="credits">0</div></div>
-<div class="card"><div class="label" data-i18n="averagePercentage">Average percentage</div><div class="value" id="avg">0%</div></div>
-<div class="card"><div class="label" data-i18n="courses">Courses</div><div class="value" id="count">0</div></div>
-</section>
-<section class="panel">
-<h2 data-i18n="courseList">Courses</h2>
-<table><thead><tr><th data-i18n="course">Course</th><th class="code-column" data-i18n="code">Code</th><th data-i18n="grade">Grade</th><th data-i18n="credits">Credits</th><th data-i18n="points">Points</th><th></th></tr></thead>
-<tbody id="courses"></tbody></table>
-<div id="empty" class="empty" data-i18n="noCourses">No courses yet. Add your first course.</div>
-</section>
-<p class="footer-note" data-i18n="footer">Grades use a standard configurable scale. GPA is weighted by credits. Your data is saved locally in this browser.</p>
-<p class="site-credit">Developed by Byron Dai</p>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">V</span>
+      <span class="brand-name">VMA</span>
+      <span class="brand-sub">GPA Calculator</span>
+    </div>
+    <div class="header-actions">
+      <div class="header-links">
+        <button class="link-btn" type="button" onclick="openGuide()" data-i18n="guide">Guide</button>
+        <button class="link-btn" type="button" onclick="openCatalog()" data-i18n="courseCatalog">Course Catalog</button>
+      </div>
+      <div class="language-switch" role="group" aria-label="Language">
+        <svg class="globe" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>
+        </svg>
+        <span class="language-label" data-i18n="languageLabel">Language</span>
+        <div class="lang-seg">
+          <button class="lang-btn" type="button" data-lang="zh" onclick="setLanguage('zh')">中文</button>
+          <button class="lang-btn" type="button" data-lang="en" onclick="setLanguage('en')">English</button>
+        </div>
+        <select id="language" class="hidden-language" aria-hidden="true" tabindex="-1">
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+        </select>
+      </div>
+      <span class="scale-label" data-i18n="scale">Scale</span>
+      <div class="scale-switch" role="group" aria-label="GPA scale">
+        <button class="scale-btn" type="button" data-scale="4">4.0</button>
+        <button class="scale-btn active" type="button" data-scale="4.3">4.3</button>
+      </div>
+      <select id="scale" class="hidden-scale" tabindex="-1" aria-hidden="true">
+        <option value="4.3" selected>4.3</option>
+        <option value="4">4.0</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="page-head">
+    <div class="page-title">
+      <h1 data-i18n="heroTitle">Your academic snapshot</h1>
+      <p data-i18n="heroSubtitle">Track S1 and S2 separately and see each term's GPA instantly.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn ghost" type="button" onclick="resetData()" data-i18n="reset">Reset</button>
+      <button class="btn primary" type="button" onclick="toggleImporter()" data-i18n="importPowerSchool">Import from PowerSchool</button>
+    </div>
+  </section>
+
+  <section class="panel import-panel" id="importer" style="display:none">
+    <div class="panel-head">
+      <div>
+        <h2 data-i18n="importTitle">Import from PowerSchool</h2>
+        <p class="panel-note" data-i18n="importNote">Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is skipped automatically.</p>
+      </div>
+      <button class="icon-btn" type="button" onclick="toggleImporter()" aria-label="Close">×</button>
+    </div>
+    <textarea id="gradesText" data-i18n-placeholder="gradesPlaceholder" placeholder="Paste the copied PowerSchool grades page here..."></textarea>
+    <div class="import-actions">
+      <button class="btn primary" type="button" onclick="parsePowerSchool()" data-i18n="detectCourses">Detect Courses</button>
+      <button class="btn ghost" type="button" onclick="clearImporter()" data-i18n="clear">Clear</button>
+    </div>
+    <div id="importStatus" class="status"></div>
+    <div id="preview" class="preview"></div>
+  </section>
+
+  <section class="dashboard" aria-label="GPA summary">
+    <div class="dash-main">
+      <div class="dash-head">
+        <div class="term-switch" role="tablist" aria-label="Term">
+          <button class="term-btn" type="button" data-term="s1" onclick="setTerm('s1')">S1</button>
+          <button class="term-btn" type="button" data-term="s2" onclick="setTerm('s2')">S2</button>
+        </div>
+        <span class="term-badge" id="heroTerm">S1</span>
+      </div>
+      <div class="hero-eyebrow" id="hero-label">S1 GPA</div>
+      <div class="hero-value" id="gpa-active">—</div>
+      <div class="hero-meta" id="hero-meta"></div>
+    </div>
+    <div class="dash-side">
+      <div class="stat" id="stat-s1">
+        <div>
+          <div class="stat-label">S1 GPA</div>
+          <div class="stat-value" id="gpa-s1">—</div>
+        </div>
+        <div class="stat-sub" id="sub-s1"></div>
+      </div>
+      <div class="stat" id="stat-s2">
+        <div>
+          <div class="stat-label">S2 GPA</div>
+          <div class="stat-value" id="gpa-s2">—</div>
+        </div>
+        <div class="stat-sub" id="sub-s2"></div>
+      </div>
+      <div class="stat" id="stat-credits">
+        <div>
+          <div class="stat-label" data-i18n="gradedCredits">GPA credits</div>
+          <div class="stat-value" id="credits">0</div>
+        </div>
+        <div class="stat-sub" id="sub-credits"></div>
+      </div>
+      <div class="stat" id="stat-avg">
+        <div>
+          <div class="stat-label" data-i18n="weightedAverage">Weighted average</div>
+          <div class="stat-value" id="avg">—</div>
+        </div>
+        <div class="stat-sub" id="sub-avg"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel courses-panel">
+    <div class="panel-head">
+      <div>
+        <h2><span data-i18n="courseList">Courses</span> <span class="count-pill" id="courseCount">0</span></h2>
+      </div>
+      <span class="term-badge" id="termLabel">S1</span>
+    </div>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr>
+            <th class="th-course" data-i18n="course">Course</th>
+            <th class="th-code" data-i18n="code">Code</th>
+            <th class="th-term" data-i18n="term">Term</th>
+            <th class="th-grade" data-i18n="grade">Grade</th>
+            <th class="th-credits" data-i18n="credits">Credits</th>
+            <th class="th-points" data-i18n="points">Points</th>
+            <th class="th-action"></th>
+          </tr>
+        </thead>
+        <tbody id="courses"></tbody>
+      </table>
+      <div id="empty" class="empty" data-i18n="noCoursesThisTerm">No courses in this term.</div>
+    </div>
+    <button class="add-row" type="button" onclick="addCourse()">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span data-i18n="addCourseLabel">Add course</span>
+    </button>
+  </section>
+
+  <p class="footer-note" data-i18n="footer">S1 and S2 GPA are calculated separately and weighted by course credits. College Readiness is excluded automatically. Data is saved locally in this browser.</p>
+  <p class="site-credit">Developed by Byron Dai</p>
 </main>
-<div class="import-choice-backdrop" id="importChoiceDialog" role="dialog" aria-modal="true" aria-labelledby="importChoiceTitle">
-<div class="import-choice-dialog">
-<h3 id="importChoiceTitle" data-i18n="importCourses">Import courses</h3>
-<p data-i18n="importChoiceText">You already have courses saved. Would you like to keep them and add the imported courses, or overwrite them?</p>
-<div class="import-choice-actions"><button class="btn light" type="button" onclick="closeImportChoice()" data-i18n="cancel">Cancel</button><button class="btn light" type="button" onclick="commitImportedCourses(false)" data-i18n="keepAdd">Keep &amp; Add</button><button class="btn danger" type="button" onclick="commitImportedCourses(true)" data-i18n="overwrite">Overwrite</button></div>
-</div>
-</div>
+
 <div class="import-choice-backdrop" id="guideDialog" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-<div class="import-choice-dialog">
-<h3 id="guideTitle" data-i18n="guideTitle">How to use VMA GPA Calculator</h3>
-<p data-i18n="guideIntro">Track courses manually or import them from PowerSchool.</p>
-<p style="margin-top:16px"><strong data-i18n="guideStep1Title">1. Add and edit courses</strong><br><span data-i18n="guideStep1Text">Use Add course to enter a course, percentage, and credits. Changes are saved locally.</span></p>
-<p style="margin-top:12px"><strong data-i18n="guideStep2Title">2. Import from PowerSchool</strong><br><span data-i18n="guideStep2Text">Paste your PowerSchool grades, then select Detect Courses. Credits are matched from the 2026–2027 course database.</span></p>
-<p style="margin-top:12px"><strong data-i18n="guideStep3Title">3. Check credits</strong><br><span data-i18n="guideStep3Text">Review the preview. Unmatched credits are highlighted and can be entered manually.</span></p>
-<p style="margin-top:12px"><strong data-i18n="guideStep4Title">4. Choose how to import</strong><br><span data-i18n="guideStep4Text">When courses already exist, choose whether to keep them or overwrite them.</span></p>
-<div class="import-choice-actions"><button class="btn primary" type="button" onclick="closeGuide()" data-i18n="close">Close</button></div>
+  <div class="import-choice-dialog">
+    <div class="dialog-head">
+      <h3 id="guideTitle" data-i18n="guideTitle">How to use VMA GPA Calculator</h3>
+      <button class="icon-btn" type="button" onclick="closeGuide()" aria-label="Close">×</button>
+    </div>
+    <p class="dialog-lede" data-i18n="guideIntro">Track courses manually or import them from PowerSchool.</p>
+    <div class="guide-step">
+      <strong data-i18n="guideStep1Title">1. Add and edit courses</strong>
+      <p data-i18n="guideStep1Text">Use Add course to enter a course code, name, percentage, and credits. Changes are saved locally.</p>
+    </div>
+    <div class="guide-step">
+      <strong data-i18n="guideStep2Title">2. Import from PowerSchool</strong>
+      <p data-i18n="guideStep2Text">Paste your PowerSchool grades, then select Detect Courses. Credits are matched from the 2026–2027 course database.</p>
+    </div>
+    <div class="guide-step">
+      <strong data-i18n="guideStep3Title">3. Check credits</strong>
+      <p data-i18n="guideStep3Text">Review the preview. Unmatched credits are highlighted and can be entered manually.</p>
+    </div>
+    <div class="guide-step">
+      <strong data-i18n="guideStep4Title">4. Merge the new term</strong>
+      <p data-i18n="guideStep4Text">When you import again, grades merge into the same courses. The term not in this import is kept.</p>
+    </div>
+    <div class="import-choice-actions">
+      <button class="btn primary" type="button" onclick="closeGuide()" data-i18n="close">Close</button>
+    </div>
+  </div>
 </div>
-</div>
+
 <div class="import-choice-backdrop" id="catalogDialog" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
-<div class="import-choice-dialog" style="width:min(820px,100%)">
-<h3 id="catalogTitle" data-i18n="courseCatalog">Course Catalog</h3>
-<p class="catalog-meta" data-i18n="catalogSource">Source: VMA 2026–2027 US Track Course Catalogue</p>
-<input id="catalogSearch" class="catalog-search" type="search" oninput="renderCatalog()" data-i18n-placeholder="catalogSearchPlaceholder" placeholder="Search by course name or code...">
-<div id="catalogList" class="catalog-list"></div>
-<div class="import-choice-actions"><button class="btn primary" type="button" onclick="closeCatalog()" data-i18n="close">Close</button></div>
+  <div class="import-choice-dialog" style="width:min(820px,100%)">
+    <div class="dialog-head">
+      <h3 id="catalogTitle" data-i18n="courseCatalog">Course Catalog</h3>
+      <button class="icon-btn" type="button" onclick="closeCatalog()" aria-label="Close">×</button>
+    </div>
+    <p class="catalog-meta" data-i18n="catalogSource">Source: VMA 2026–2027 US Track Course Catalogue. Date of last update: Sep 22, 2026</p>
+    <input id="catalogSearch" class="catalog-search" type="search" oninput="renderCatalog()" data-i18n-placeholder="catalogSearchPlaceholder" placeholder="Search by course name or code...">
+    <div id="catalogList" class="catalog-list"></div>
+    <div class="import-choice-actions">
+      <button class="btn ghost" type="button" onclick="closeCatalog()" data-i18n="close">Close</button>
+    </div>
+  </div>
 </div>
-</div>
+
 <script>
-let courses=JSON.parse(localStorage.getItem("gradepilot")||"null")||[];
+
+const INCLUDE_PASS_GRADES=false;
+const EXCLUDE_COLLEGE_READINESS=true;
+const STORAGE_KEY="gradepilot-s1s2";
+const TERM_KEY="gradepilot-s1s2-term";
+let courseDatabaseReady=Promise.resolve();
+let courses=[];
+let activeTerm=localStorage.getItem(TERM_KEY)==="s1"?"s1":"s2";
 const scales={
 "4.3":[[97,4.3,"A+"],[93,4.0,"A"],[90,3.7,"A-"],[87,3.3,"B+"],[83,3.0,"B"],[80,2.7,"B-"],[77,2.3,"C+"],[73,2.0,"C"],[70,1.7,"C-"],[67,1.3,"D+"],[63,1.0,"D"],[60,0.7,"D-"],[0,0,"F"]],
 "4":[[97,4.0,"A+"],[93,4.0,"A"],[90,3.7,"A-"],[87,3.3,"B+"],[83,3.0,"B"],[80,2.7,"B-"],[77,2.3,"C+"],[73,2.0,"C"],[70,1.7,"C-"],[67,1.3,"D+"],[63,1.0,"D"],[60,0.7,"D-"],[0,0,"F"]]
@@ -93,76 +609,282 @@ const translations={
 };
 Object.assign(translations.en,{courseCatalog:"Course Catalog",catalogSource:"Source: VMA 2026–2027 US Track Course Catalogue. Date of last update: Sep 22, 2026",catalogSearchPlaceholder:"Search by course name or code...",guideTitle:"How to use VMA GPA Calculator"});
 Object.assign(translations.zh,{courseCatalog:"课程目录",catalogSource:"数据来源：VMA 2026–2027 US Track Course Catalogue. 数据仅供参考 最近更新日期: 2026/09/22",catalogSearchPlaceholder:"按课程名称或代码搜索...",guideTitle:"VMA GPA Calculator 使用说明"});
+Object.assign(translations.en,{
+ term:"Term",termYear:"Year",gradedCredits:"GPA credits",inProgress:"In progress",notCounted:"Not in GPA",
+ noCoursesThisTerm:"No courses in this term.",inProgressOnly:"In progress",gradedShort:"graded",countedShort:"counted",
+ updateBadge:"Update",newBadge:"New",status:"Status",mergeImport:"Merge import",
+ mergedStatus:"Merged {added} new and {updated} existing course(s).",
+ clearTermConfirm:"This removes the grade in the other term for this course. Continue?",
+ clearGradesConfirm:"This import sets {count} graded course(s) to in progress and clears the existing grades. Continue?",
+ weightedAverage:"Weighted average",addCourseLabel:"Add course",languageLabel:"Language",
+ courseCount:"{count} course(s)",
+ footer:"S1 and S2 GPA are calculated separately and weighted by course credits. College Readiness is excluded automatically. Data is saved locally in this browser.",
+ heroSubtitle:"Track S1 and S2 separately and see each term's GPA instantly.",
+ importNote:"Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is skipped automatically.",
+ guideStep4Title:"4. Merge the new term",
+ guideStep4Text:"When you import again, grades merge into the same courses. The term not in this import is kept."
+});
+Object.assign(translations.zh,{
+ term:"学期",termYear:"学年",gradedCredits:"计入 GPA 学分",inProgress:"进行中",notCounted:"不计入 GPA",
+ noCoursesThisTerm:"本学期还没有课程。",inProgressOnly:"进行中",gradedShort:"门已出分",countedShort:"门计入 GPA",
+ updateBadge:"更新",newBadge:"新增",status:"状态",mergeImport:"合并导入",
+ mergedStatus:"已合并 {added} 门新课程，更新 {updated} 门已有课程。",
+ clearTermConfirm:"这会清除该课程另一学期的成绩，确定继续吗？",
+ clearGradesConfirm:"本次导入会把 {count} 门已出分课程改为进行中，并清除已有成绩。是否继续？",
+ weightedAverage:"加权均分",addCourseLabel:"添加课程",languageLabel:"Language",
+ courseCount:"{count} 门课程",
+ footer:"S1 与 S2 的 GPA 分别计算，按课程学分加权；College Readiness 已自动排除。数据仅保存在此浏览器中。",
+ heroSubtitle:"分别记录 S1 / S2 成绩，实时查看每个学期的 GPA。",
+ importNote:"粘贴复制的 PowerSchool 成绩页面；S1 与 S2 会分别识别，重复导入时按课程合并，另一学期不受影响。College Readiness 会自动跳过。",
+ guideStep4Title:"4. 合并新学期成绩",
+ guideStep4Text:"再次导入时会合并到同一门课程，本次未识别到的学期会保留原成绩。"
+});
+
 function t(key){return translations[language][key]||translations.en[key]||key}
 function formatText(key,values){let output=t(key);Object.entries(values||{}).forEach(([name,value])=>output=output.replace(`{${name}}`,value));return output}
 function setLanguage(value){language=value==="zh"?"zh":"en";localStorage.setItem("gradepilot-language",language);applyLanguage()}
-function applyLanguage(){document.documentElement.lang=language==="zh"?"zh-CN":"en";document.getElementById("language").value=language;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));render();if(pendingImports.length)renderPreview();if(document.getElementById("catalogDialog").style.display==="flex")renderCatalog()}
+function applyLanguage(){document.documentElement.lang=language==="zh"?"zh-CN":"en";document.getElementById("language").value=language;document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active",b.dataset.lang===language));document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));render();if(pendingImports.length)renderPreview();if(document.getElementById("catalogDialog").style.display==="flex")renderCatalog()}
 function points(n){
  n=Number(n)||0; let s=scales[document.getElementById("scale").value];
  return s.find(x=>n>=x[0])||s[s.length-1];
 }
-function save(){localStorage.setItem("gradepilot",JSON.stringify(courses))}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(courses))}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function updateSummary(){
- let total=courses.reduce((a,c)=>a+Number(c.credits||0),0);
- let weighted=courses.reduce((a,c)=>a+points(c.grade)[1]*Number(c.credits||0),0);
- let pct=courses.length?courses.reduce((a,c)=>a+Number(c.grade||0),0)/courses.length:0;
- document.getElementById("gpa").textContent=total?(weighted/total).toFixed(2):"0.00";
- document.getElementById("credits").textContent=total;
- document.getElementById("avg").textContent=pct.toFixed(1)+"%";
- document.getElementById("count").textContent=courses.length;
+function normalizeCell(cell){
+ if(!cell)return {status:"not-available"};
+ if(cell.status==="graded"&&Number.isFinite(Number(cell.percent)))return {status:"graded",percent:Number(cell.percent),letter:String(cell.letter||points(cell.percent)[2]).toUpperCase()};
+ if(cell.status==="in-progress")return {status:"in-progress"};
+ return {status:"not-available"};
 }
-function updateRowPoints(i){
- const tr=document.querySelector(`tr[data-index="${i}"]`);
- if(!tr)return;
- const p=points(courses[i].grade);
- tr.querySelector(".points").textContent=`${p[2]} · ${p[1].toFixed(1)}`;
+function migrateCourse(c){
+ const name=String(c.name||""),code=String(c.code||"");
+ const credits=c.credits===null?null:(Number.isFinite(Number(c.credits))?Number(c.credits):0);
+ if(c.s1||c.s2)return {name,code,credits,s1:normalizeCell(c.s1),s2:normalizeCell(c.s2)};
+ const percent=Number(c.grade);
+ return {name,code,credits,s1:Number.isFinite(percent)?{status:"graded",percent,letter:points(percent)[2]}:{status:"in-progress"},s2:{status:"not-available"}};
+}
+function loadCourses(){
+ let raw=localStorage.getItem(STORAGE_KEY);
+ if(!raw)raw=localStorage.getItem("gradepilot");
+ let list=[];
+ try{list=JSON.parse(raw)||[]}catch(_){list=[]}
+ if(!Array.isArray(list))list=[];
+ return list.filter(x=>x&&typeof x==="object").map(migrateCourse).filter(c=>!isCollegeReadiness(c));
+}
+function termCredits(c){
+ const credits=Number(c.credits);
+ return credits>0?credits:0;
+}
+const COLLEGE_READINESS_CODES=new Set(["RE102","RE202","RE302","RE402"]);
+function isCollegeReadiness(c){
+ if(!EXCLUDE_COLLEGE_READINESS)return false;
+ if(COLLEGE_READINESS_CODES.has(String(c.code||"").toUpperCase()))return true;
+ return /^college readiness\b/i.test(String(c.name||""));
+}
+function hasS2Grades(){
+ return courses.some(c=>!isCollegeReadiness(c)&&c.s2&&c.s2.status==="graded");
+}
+function isCountedForGpa(c,cell){
+ if(!cell||cell.status!=="graded")return false;
+ if(!Number.isFinite(Number(cell.percent)))return false;
+ if(termCredits(c)<=0)return false;
+ if(isCollegeReadiness(c))return false;
+ if(cell.letter==="P"&&!INCLUDE_PASS_GRADES)return false;
+ return true;
+}
+function termStats(term){
+ let credits=0,weighted=0,pctSum=0,wPct=0,graded=0,total=0;
+ for(const c of courses){
+  if(isCollegeReadiness(c))continue;
+  const cell=c[term];
+  if(!cell||cell.status==="not-available")continue;
+  total++;
+  if(!isCountedForGpa(c,cell))continue;
+  const tc=termCredits(c);
+  credits+=tc;
+  weighted+=points(cell.percent)[1]*tc;
+  pctSum+=cell.percent;
+  wPct+=cell.percent*tc;
+  graded++;
+ }
+ return {gpa:credits?weighted/credits:null,credits,avg:graded?pctSum/graded:null,wavg:credits?wPct/credits:null,graded,total};
+}
+function gpaText(s){return s.gpa===null?"—":s.gpa.toFixed(2)}
+function cardSub(s){
+ if(!s.total)return t("noCoursesThisTerm");
+ if(!s.graded)return `${formatText("courseCount",{count:s.total})} · ${t("inProgressOnly")}`;
+ return `${s.graded} ${t("countedShort")} · ${s.credits} ${t("credits")} · ${s.wavg.toFixed(1)}%`;
+}
+function statSub(s){
+ if(!s.total)return t("noCoursesThisTerm");
+ return s.graded?`${s.graded} ${t("countedShort")}`:t("inProgressOnly");
+}
+function setStatText(id,text){
+ const el=document.getElementById(id);
+ if(!el)return;
+ const next=String(text);
+ if(el.textContent===next)return;
+ el.textContent=next;
+ el.classList.remove("bump");
+ void el.offsetWidth;
+ el.classList.add("bump");
+ clearTimeout(el._bump);
+ el._bump=setTimeout(()=>el.classList.remove("bump"),200);
+}
+function updateSummary(){
+ const s1=termStats("s1"),s2=termStats("s2"),active=termStats(activeTerm);
+ setStatText("gpa-active",gpaText(active));
+ setStatText("gpa-s1",gpaText(s1));
+ setStatText("gpa-s2",gpaText(s2));
+ setStatText("credits",active.credits);
+ setStatText("avg",active.wavg===null?"—":active.wavg.toFixed(1)+"%");
+ document.getElementById("hero-label").textContent=`${activeTerm.toUpperCase()} GPA`;
+ document.getElementById("hero-meta").textContent=cardSub(active);
+ document.getElementById("heroTerm").textContent=activeTerm.toUpperCase();
+ document.getElementById("termLabel").textContent=activeTerm.toUpperCase();
+ document.getElementById("sub-s1").textContent=statSub(s1);
+ document.getElementById("sub-s2").textContent=statSub(s2);
+ document.getElementById("sub-credits").textContent=activeTerm.toUpperCase();
+ document.getElementById("sub-avg").textContent=activeTerm.toUpperCase();
+ const count=document.getElementById("courseCount");
+ if(count)count.textContent=active.total;
+ const st1=document.getElementById("stat-s1"),st2=document.getElementById("stat-s2");
+ if(st1)st1.classList.toggle("active",activeTerm==="s1");
+ if(st2)st2.classList.toggle("active",activeTerm==="s2");
+ document.querySelectorAll(".term-btn").forEach(b=>b.classList.toggle("active",b.dataset.term===activeTerm));
+}
+function cellText(cell){
+ if(!cell||cell.status==="not-available")return "—";
+ if(cell.status==="in-progress")return t("inProgress");
+ return `${escapeHtml(cell.letter)} ${cell.percent}%`;
+}
+function pointsLabel(c,cell){
+ if(!cell||cell.status!=="graded")return "—";
+ if(c.credits===null)return "N/A";
+ if(isCollegeReadiness(c))return `<span class="badge warn">${t("notCounted")}</span>`;
+ if(cell.letter==="P"&&!INCLUDE_PASS_GRADES)return `<span class="badge warn">${t("notCounted")}</span>`;
+ if(termCredits(c)<=0)return "N/A";
+ const p=points(cell.percent);
+ return `${escapeHtml(cell.letter)} · ${p[1].toFixed(1)}`;
+}
+function termTypeOf(c){
+ const a=!!(c.s1&&c.s1.status!=="not-available");
+ const b=!!(c.s2&&c.s2.status!=="not-available");
+ return a&&b?"year":a?"s1":b?"s2":"year";
+}
+function setTermType(c,type){
+ if(type==="year"){
+  if(!c.s1||c.s1.status==="not-available")c.s1={status:"in-progress"};
+  if(!c.s2||c.s2.status==="not-available")c.s2={status:"in-progress"};
+ }else if(type==="s1"){
+  if(!c.s1||c.s1.status==="not-available")c.s1={status:"in-progress"};
+  c.s2={status:"not-available"};
+ }else{
+  c.s1={status:"not-available"};
+  if(!c.s2||c.s2.status==="not-available")c.s2={status:"in-progress"};
+ }
+}
+function refreshRow(tr,c){
+ const cell=c[activeTerm];
+ const status=tr.querySelector(".grade-status");
+ if(status){
+  status.textContent=cell&&cell.status==="graded"?cell.letter:cell&&cell.status==="in-progress"?t("inProgress"):"";
+  status.classList.toggle("is-progress",!!cell&&cell.status==="in-progress");
+ }
+ const pts=tr.querySelector(".points");
+ if(pts)pts.innerHTML=pointsLabel(c,cell);
 }
 function render(){
  const body=document.getElementById("courses");
- const oldInputs=new Map();
- body.querySelectorAll("tr[data-index]").forEach(tr=>{
-   const i=tr.dataset.index;
-   tr.querySelectorAll("input").forEach((input,j)=>oldInputs.set(i+"-"+j,input.value));
- });
  body.innerHTML="";
- courses.forEach((c,i)=>{
-   let p=points(c.grade), tr=document.createElement("tr");
-   tr.dataset.index=i;
-   tr.innerHTML=`<td><input data-field="name" value="${escapeHtml(c.name)}"></td>
-<td><input class="course-code" data-field="code" value="${escapeHtml(c.code)}"></td>
-<td><input data-field="grade" type="number" min="0" max="100" value="${escapeHtml(c.grade)}"></td>
-<td><input data-field="credits" type="number" min="0" step="1" value="${escapeHtml(c.credits)}"></td>
-<td class="points">${p[2]} · ${p[1].toFixed(1)}</td>
-<td><button class="delete" type="button" aria-label="${t("deleteCourse")}">×</button></td>`;
-   body.appendChild(tr);
+ const list=courses.filter(c=>!isCollegeReadiness(c)&&c[activeTerm]&&c[activeTerm].status!=="not-available");
+ list.forEach(c=>{
+  const i=courses.indexOf(c),cell=c[activeTerm],type=termTypeOf(c);
+  const tr=document.createElement("tr");
+  tr.className="course-row";
+  tr.dataset.index=i;
+  tr.innerHTML=`<td class="cell-course" data-label="${escapeHtml(t("course"))}"><input class="field field-name" data-field="name" title="${escapeHtml(c.name)}" value="${escapeHtml(c.name)}"></td>
+<td class="cell-code" data-label="${escapeHtml(t("code"))}"><input class="field field-code" data-field="code" value="${escapeHtml(c.code)}"></td>
+<td class="cell-term" data-label="${escapeHtml(t("term"))}"><select class="field field-term term-type" data-field="type"><option value="year"${type==="year"?" selected":""}>${t("termYear")}</option><option value="s1"${type==="s1"?" selected":""}>S1</option><option value="s2"${type==="s2"?" selected":""}>S2</option></select></td>
+<td class="cell-grade" data-label="${escapeHtml(t("grade"))}"><div class="grade-cell"><input class="field field-grade" data-field="grade" type="number" min="0" max="100" step="1" value="${cell.status==="graded"?cell.percent:""}" placeholder="—"><span class="grade-status${cell.status==="in-progress"?" is-progress":""}">${cell.status==="graded"?escapeHtml(cell.letter):cell.status==="in-progress"?t("inProgress"):""}</span></div></td>
+<td class="cell-credits" data-label="${escapeHtml(t("credits"))}"><input class="field field-credits" data-field="credits" type="number" min="0" step="0.5" value="${c.credits===null?"":escapeHtml(c.credits)}"></td>
+<td class="cell-points points" data-label="${escapeHtml(t("points"))}">${pointsLabel(c,cell)}</td>
+<td class="cell-action"><button class="delete" type="button" aria-label="${t("deleteCourse")}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg></button></td>`;
+  body.appendChild(tr);
  });
- document.getElementById("empty").style.display=courses.length?"none":"block";
+ document.getElementById("empty").style.display=list.length?"none":"block";
  updateSummary();
 }
 document.getElementById("courses").addEventListener("input",e=>{
- const input=e.target, tr=input.closest("tr[data-index]");
+ const input=e.target,tr=input.closest("tr[data-index]");
  if(!tr)return;
- const i=Number(tr.dataset.index), field=input.dataset.field;
- if(field==="name"||field==="code") courses[i][field]=input.value;
- else courses[i][field]=input.value;
- save();
- updateSummary();
- if(field==="grade"||field==="credits") updateRowPoints(i);
+ const c=courses[Number(tr.dataset.index)],field=input.dataset.field;
+ if(field==="type")return;
+ if(field==="name"||field==="code")c[field]=input.value;
+ else if(field==="credits")c.credits=input.value===""?0:Number(input.value);
+ else if(field==="grade"){
+  const raw=input.value.trim();
+  if(raw==="")c[activeTerm]={status:"in-progress"};
+  else{
+   const n=Number(raw);
+   if(!Number.isFinite(n))return;
+   const p=Math.max(0,Math.min(100,n));
+   c[activeTerm]={status:"graded",percent:p,letter:points(p)[2]};
+  }
+ }
+ save();refreshRow(tr,c);updateSummary();
+});
+document.getElementById("courses").addEventListener("change",e=>{
+ const sel=e.target;
+ if(sel.dataset.field!=="type")return;
+ const tr=sel.closest("tr[data-index]");
+ if(!tr)return;
+ const c=courses[Number(tr.dataset.index)],next=sel.value;
+ if(next==="s1"&&c.s2&&c.s2.status==="graded"&&!confirm(t("clearTermConfirm"))){sel.value=termTypeOf(c);return}
+ if(next==="s2"&&c.s1&&c.s1.status==="graded"&&!confirm(t("clearTermConfirm"))){sel.value=termTypeOf(c);return}
+ setTermType(c,next);save();render();
 });
 document.getElementById("courses").addEventListener("click",e=>{
- if(!e.target.classList.contains("delete"))return;
- const tr=e.target.closest("tr[data-index]");
- courses.splice(Number(tr.dataset.index),1); save(); render();
+ const btn=e.target.closest(".delete");
+ if(!btn)return;
+ const tr=btn.closest("tr[data-index]");
+ if(!tr||tr.classList.contains("removing"))return;
+ tr.classList.add("removing");
+ setTimeout(()=>{
+  courses.splice(Number(tr.dataset.index),1);
+  save();render();
+ },150);
 });
-
-function addCourse(){courses.push({name:t("newCourse"),code:"",grade:0,credits:5});save();render();requestAnimationFrame(()=>{const last=document.querySelector("#courses tr:last-child input");if(last){last.focus();last.select()}})}
+function setTerm(term){
+ activeTerm=term==="s1"?"s1":"s2";
+ localStorage.setItem(TERM_KEY,activeTerm);
+ render();
+}
+function setScale(value){
+ const select=document.getElementById("scale");
+ if(!scales[value])value="4.3";
+ select.value=value;
+ document.querySelectorAll(".scale-btn").forEach(b=>b.classList.toggle("active",b.dataset.scale===value));
+ render();
+}
+function addCourse(){
+ courses.push({name:t("newCourse"),code:"",credits:10,s1:{status:"in-progress"},s2:{status:"in-progress"}});
+ save();render();
+ requestAnimationFrame(()=>{const last=document.querySelector('#courses tr:last-child input[data-field="name"]');if(last){last.focus();last.select()}});
+}
 function resetData(){
  if(confirm(t("resetConfirm"))){
-   courses=[];save();render();
+  courses=[];save();render();
  }
 }
-document.getElementById("scale").onchange=()=>{document.querySelectorAll("#courses tr[data-index]").forEach((tr,i)=>updateRowPoints(i));updateSummary()};
+document.getElementById("scale").onchange=()=>{render()};
+courses=loadCourses();
+activeTerm=hasS2Grades()?"s2":"s1";
+localStorage.setItem(TERM_KEY,activeTerm);
+save();
+document.querySelectorAll(".scale-btn").forEach(b=>b.addEventListener("click",()=>setScale(b.dataset.scale)));
+setScale("4.3");
+
 
 function toggleImporter(){
  const el=document.getElementById("importer");
@@ -173,6 +895,7 @@ function clearImporter(){
  document.getElementById("gradesText").value="";
  document.getElementById("preview").innerHTML="";
  document.getElementById("importStatus").textContent="";
+ pendingImports=[];
 }
 function normalizeText(s){
  return String(s||"").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").trim();
@@ -197,195 +920,147 @@ function isNoise(s){
  const noise=["teacher","room","rm","email","attendance","not available","advisory","self study","pshe","college readiness","course","period","term","semester","days","time","Show details"];
  return noise.some(w=>x===w||x.includes(w));
 }
-function parseGradeRecords(text){
-  /*
-    PowerSchool sometimes flattens its table into one very long clipboard
-    line. In that case, physical-line parsing cannot see the course before
-    Email. Treat every Email occurrence as an anchor and inspect only the
-    text immediately before and after that anchor.
-  */
-  {
-    const source=String(text||"")
-      .replace(/\r\n?/g,"\n")
-      .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g," ")
-      .replace(/[\t\f\v]+/g," ");
-    const emailAnchors=[...source.matchAll(/\bEmail\b/gi)];
-    const detected=[];
-    const blockedNames=[
-      "email","teacher","room","rm","attendance","attendance by class",
-      "attendance totals","advisory","self study","self-study","pshe",
-      "college readiness","not available","course","period","term",
-      "semester","days","time","exp","s1","s2","absences","tardies"
-    ];
-
-    for(let i=0;i<emailAnchors.length;i++){
-      const anchor=emailAnchors[i];
-      const start=i ? emailAnchors[i-1].index+emailAnchors[i-1][0].length : 0;
-      const before=source.slice(start,anchor.index);
-      const beforeLines=before.split("\n").map(normalizeText).filter(Boolean);
-      const finalLine=beforeLines[beforeLines.length-1]||"";
-      const lastNotAvailable=before.toLowerCase().lastIndexOf("not available");
-      let name=lastNotAvailable>=0
-        ? before.slice(lastNotAvailable+"not available".length)
-        : finalLine;
-      name=stripUiNoise(name)
-        .replace(/^[•·▪◦]+\s*/,"")
-        .replace(/\s*\*+\s*$/,"")
-        .trim();
-
-      const normalName=normName(name);
-      if(!name || name.length<2 || name.length>100 || !/[A-Za-z]/.test(name))continue;
-      if(blockedNames.some(x=>normalName===x))continue;
-      if(/^(?:email|teacher|room|rm)\b/i.test(name))continue;
-
-      const afterStart=anchor.index+anchor[0].length;
-      const afterEnd=i+1<emailAnchors.length ? emailAnchors[i+1].index : source.length;
-      // The grade and percentage follow the teacher/room data. Requiring
-      // them as an adjacent pair prevents room 509 from becoming a score.
-      const after=source.slice(afterStart,Math.min(afterEnd,afterStart+800));
-      const pair=after.match(/(?:^|\s)(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F)\s+(100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)\s*%?(?=\s|$)/i);
-      const match=after.match(/\b(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F)\b\s+(100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)\s*%?\b/i);
-      if(!pair)continue;
-
-      const percent=Number(pair[2]);
-      if(percent<0 || percent>100)continue;
-      if(!detected.some(x=>normName(x.name)===normalName)){
-        detected.push({
-          name,
-          code:extractCode(name),
-          letter:pair[1].toUpperCase(),
-          percent,
-          credits:0
-        });
-      }
-    }
-    return detected;
-  }
-
-  /*
-    PowerSchool "Attendance By Class" is a table copied as plain text.
-    The COURSE is on the same physical line as the attendance columns, and
-    the following line contains the teacher Email. Therefore the previous
-    non-empty line is NOT itself the course name: the course name is the
-    trailing text after the last "Not available" cell.
-
-    Reliable block shape from the copied page:
-      ... Not available  Not available  COURSE NAME
-       Email Teacher...
-      - Rm:
-       ROOM
-      LETTER GRADE
-      PERCENT
-      ... attendance totals ...
-
-    We anchor each record on Email, extract only the trailing course-name
-    portion from the preceding line, then read grade + percentage from the
-    small block after Email. We never infer a course from arbitrary grade,
-    room, period, or attendance lines.
-  */
-  const raw=String(text||"")
-    .replace(/\r\n?/g,"\n")
-    .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g," ");
-
-  const records=[];
-  const gradeRegex=/^(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F)$/i;
-  const percentRegex=/^(100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)\s*%?$/;
-
-  function cleanCourseName(s){
-    return stripUiNoise(s)
-      .replace(/^[•·▪◦]+\s*/,"")
-      .replace(/\s*\*+\s*$/," ")
-      .trim();
-  }
-
-  function validCourseName(s){
-    const x=cleanCourseName(s);
-    const n=normName(x);
-    if(!x || x.length<2 || x.length>100)return false;
-    if(!/[A-Za-z]/.test(x))return false;
-
-    const blocked=[
-      "email","teacher","room","rm","attendance","attendance by class",
-      "attendance totals","advisory","self study","self-study","pshe",
-      "college readiness","not available","course","period","term",
-      "semester","days","time","exp","s1","s2","absences","tardies"
-    ];
-    if(blocked.some(w=>n===w))return false;
-    if(/^(?:email|teacher|room|rm)\b/i.test(x))return false;
-    if(/^(?:\d+|[-–—]+|[.\-]+)$/.test(x))return false;
-    if(/^(?:-?\s*)?(?:rm|room)\b/i.test(x))return false;
-    return true;
-  }
-
-  function extractCourseNameFromRow(row){
-    const x=normalizeText(row);
-    if(!x)return "";
-
-    // In the copied Attendance By Class table, the course name follows the
-    // final pair of "Not available" cells. This is the key fix for the
-    // original bug where the whole attendance row became the course name.
-    const nav=[...x.matchAll(/Not available/gi)];
-    if(nav.length){
-      const tail=x.slice(nav[nav.length-1].index + nav[nav.length-1][0].length).trim();
-      if(validCourseName(tail))return cleanCourseName(tail);
-    }
-
-    // Some PowerSchool layouts may omit "Not available". In that case,
-    // remove leading attendance/table cells and use the final plausible text
-    // segment only when it clearly looks like a course name.
-    const tokens=x.split(/\s+/).filter(Boolean);
-    const candidates=[];
-    for(let start=Math.max(0,tokens.length-8);start<tokens.length;start++){
-      const candidate=tokens.slice(start).join(" ");
-      if(validCourseName(candidate) && !/^\d/.test(candidate)) candidates.push(candidate);
-    }
-    if(candidates.length)return candidates[candidates.length-1];
-    return "";
-  }
-
-  // Locate every Email anchor. This is the course-block boundary.
-  const emailIndexes=[];
-  for(let i=0;i<lines.length;i++){
-    if(/\bEmail\b/i.test(lines[i])) emailIndexes.push(i);
-  }
-
-  for(let e=0;e<emailIndexes.length;e++){
-    const emailIndex=emailIndexes[e];
-    let nameIndex=emailIndex-1;
-    while(nameIndex>=0 && !lines[nameIndex])nameIndex--;
-    if(nameIndex<0)continue;
-
-    const name=extractCourseNameFromRow(lines[nameIndex]);
-    if(!validCourseName(name))continue;
-
-    const nextEmail=emailIndexes[e+1] ?? lines.length;
-    // Grade/percentage are immediately after Email and room information.
-    // Keep the window tight so we cannot consume the next course.
-    const scanEnd=Math.min(nextEmail,emailIndex+10);
-    let letter=null,percent=null;
-
-    for(let j=emailIndex+1;j<scanEnd;j++){
-      const line=lines[j];
-      if(!line)continue;
-      if(gradeRegex.test(line)){
-        if(letter===null)letter=line.toUpperCase();
-        continue;
-      }
-      if(letter!==null && percent===null && percentRegex.test(line)){
-        const p=Number(line.replace("%","").trim());
-        if(p>=0 && p<=100){percent=p;break;}
-      }
-    }
-
-    if(letter===null || percent===null)continue;
-
-    const code=extractCode(name);
-    if(!records.some(r=>normName(r.name)===normName(name))){
-      records.push({name,code,letter,percent,credits:0});
-    }
-  }
-  return records;
+// == RM-ANCHOR PARSER START ==
+// PowerSchool 的“Attendance By Class”在教师端/学生端都没有稳定的行结构：
+// 学生端有 "Email"，教师端没有；两侧都必定有 "- Rm:"（教室）作为每条记录的收尾。
+// 因此改用 "Rm:" 作为记录锚点，并用内置课程库做“最长后缀匹配”来确定课程名边界
+// （同时解决 Spanish 1 / Spanish I 这类罗马数字差异）。
+const ROMAN_NUMERALS={i:"1",ii:"2",iii:"3",iv:"4",v:"5",vi:"6",vii:"7",viii:"8"};
+function courseTokens(s){
+  return normName(s).split(/\s+/).filter(Boolean).map(token=>ROMAN_NUMERALS[token]||token);
 }
+// 在一条记录的“前缀”里找出最靠后、且离 Rm: 足够近的已知课程名。
+function findKnownCourse(pre){
+  const text=" "+courseTokens(pre).join(" ")+" ";
+  let best=null;
+  for(const course of courseDatabase){
+    // 线上库的 aliases 正是 PowerSchool 的打印写法（Spanish 1 / Wood Art 2 ...）
+    const candidates=[course.name,...(Array.isArray(course.aliases)?course.aliases:[])];
+    for(const candidate of candidates){
+      const name=courseTokens(candidate).join(" ");
+      if(!name)continue;
+      const index=text.lastIndexOf(" "+name+" ");
+      if(index<0)continue;
+      const end=index+name.length+1;
+      // 课程名后面只应跟教师名/Show details；超过 80 个字符说明匹配到的是上一条记录。
+      if(text.length-end>80)continue;
+      if(!best||end>best.end||(end===best.end&&name.length>best.nameLength)){
+        best={course,end,nameLength:name.length};
+      }
+    }
+  }
+  return best?best.course:null;
+}
+// 课程库未收录时的兜底：从最后一个 "Not available" 之后开始，切掉教师名。
+function fallbackCourseName(pre){
+  let text=String(pre||"");
+  text=text.replace(/\bEmail\b[\s\S]*$/i," ");
+  const cells=[...text.matchAll(/not\s+available/gi)];
+  if(cells.length)text=text.slice(cells[cells.length-1].index+cells[cells.length-1][0].length);
+  text=text.replace(/\b(?:show|hide)\s+details?\b/gi," ");
+  text=normalizeText(text);
+  const comma=text.indexOf(",");
+  if(comma>=0){
+    text=text.slice(0,comma).replace(/[\s*•·▪◦]+$/,"").trim();
+    const parts=text.split(/\s+/);
+    if(parts.length>1)parts.pop(); // 去掉教师姓氏
+    text=parts.join(" ");
+  }
+  return text.replace(/^[\s*•·▪◦]+/,"").replace(/[\s*•·▪◦|:;\-–—]+$/,"").trim();
+}
+function isPlausibleCourseName(name){
+  const normal=normName(name);
+  if(!name||name.length<2||name.length>80)return false;
+  if(!/[A-Za-z]/.test(name))return false;
+  if(/@/.test(name))return false;
+  if(/^(?:rm|email|attendance|course|teacher|student|grade)\b/i.test(name))return false;
+  const blocked=["not available","attendance","attendance by class","attendance totals","advisory","self study","self-study","pshe","period","term","semester","days","time"];
+  return !blocked.includes(normal);
+}
+// 旧的学生端 Email 锚点方案，仅在没有 Rm: 的页面作为兜底。
+function parseGradeRecordsByEmail(text){
+  const source=String(text||"")
+    .replace(/\r\n?/g,"\n")
+    .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g," ")
+    .replace(/[\t\f\v]+/g," ");
+  const emailAnchors=[...source.matchAll(/\bEmail\b/gi)];
+  const detected=[];
+  const blockedNames=["email","teacher","room","rm","attendance","attendance by class","attendance totals","advisory","self study","self-study","pshe","college readiness","not available","course","period","term","semester","days","time","exp","s1","s2","absences","tardies"];
+  for(let i=0;i<emailAnchors.length;i++){
+    const anchor=emailAnchors[i];
+    const start=i?emailAnchors[i-1].index+emailAnchors[i-1][0].length:0;
+    const before=source.slice(start,anchor.index);
+    const beforeLines=before.split("\n").map(normalizeText).filter(Boolean);
+    const finalLine=beforeLines[beforeLines.length-1]||"";
+    const lastNotAvailable=before.toLowerCase().lastIndexOf("not available");
+    let name=lastNotAvailable>=0?before.slice(lastNotAvailable+"not available".length):finalLine;
+    name=stripUiNoise(name).replace(/^[•·▪◦]+\s*/,"").replace(/\s*\*+\s*$/,"").trim();
+    const normalName=normName(name);
+    if(!name||name.length<2||name.length>100||!/[A-Za-z]/.test(name))continue;
+    if(blockedNames.some(x=>normalName===x))continue;
+    if(/^(?:email|teacher|room|rm)\b/i.test(name))continue;
+    const afterStart=anchor.index+anchor[0].length;
+    const afterEnd=i+1<emailAnchors.length?emailAnchors[i+1].index:source.length;
+    const after=source.slice(afterStart,Math.min(afterEnd,afterStart+800));
+    const pair=after.match(/(?:^|\s)(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F)\s+(100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)\s*%?(?=\s|$)/i);
+    if(!pair)continue;
+    const percent=Number(pair[2]);
+    if(percent<0||percent>100)continue;
+    if(!detected.some(x=>normName(x.name)===normalName)){
+      detected.push({name,code:extractCode(name),letter:pair[1].toUpperCase(),percent,credits:0});
+    }
+  }
+  return detected;
+}
+// == TERM PARSER START ==
+function parseTermCells(afterRm){
+ let rest=String(afterRm||"").replace(/^\s*Rm:\s*/i,"").replace(/\[\s*i\s*\]/gi,"[i]");
+ const first=(rest.trim().match(/^\S+/)||[""])[0];
+ const startsCell=/^\[i\]$/i.test(first)||/^not$/i.test(first)||/^[A-FP][+-]?$/i.test(first);
+ if(!startsCell)rest=rest.replace(/^\s*\S+/,"");
+ const re=/(?:^|\s)(\[i\]|not\s+available|(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F|P)\s+(100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?))/gi;
+ const cells=[];let m;
+ while(cells.length<2&&(m=re.exec(rest))){
+  if(/^\[i\]$/i.test(m[1]))cells.push({status:"in-progress"});
+  else if(/^not\s+available$/i.test(m[1]))cells.push({status:"not-available"});
+  else cells.push({status:"graded",letter:m[2].toUpperCase(),percent:Number(m[3])});
+  re.lastIndex=m.index+m[0].length;
+ }
+ return cells;
+}
+function parseTermRecords(text){
+ const source=String(text||"")
+  .replace(/\r\n?/g,"\n")
+  .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g," ")
+  .replace(/[\t\f\v]+/g," ");
+ const anchors=[...source.matchAll(/\bRm:\s*/gi)];
+ if(!anchors.length){
+  return parseGradeRecordsByEmail(source).map(r=>({
+   name:r.name,code:r.code,credits:0,
+   s1:{status:"graded",letter:r.letter,percent:r.percent},
+   s2:{status:"not-available"}
+  }));
+ }
+ const detected=[];
+ for(let i=0;i<anchors.length;i++){
+  const anchor=anchors[i];
+  const before=source.slice(i?anchors[i-1].index:0,anchor.index);
+  const known=findKnownCourse(before);
+  const name=known?known.name:fallbackCourseName(before);
+  if(!isPlausibleCourseName(name))continue;
+  const afterEnd=Math.min(i+1<anchors.length?anchors[i+1].index:source.length,anchor.index+200);
+  const cells=parseTermCells(source.slice(anchor.index,afterEnd));
+  if(!cells.length)continue;
+  const s1=cells[0]||{status:"not-available"};
+  const s2=cells[1]||{status:"not-available"};
+  if(!detected.some(x=>normName(x.name)===normName(name))){
+   detected.push({name,code:known?known.code:extractCode(name),credits:known?known.credits:0,s1,s2});
+  }
+ }
+ return detected;
+}
+// == TERM PARSER END ==
+
 
 function parseCreditRecords(text){
   /*
@@ -720,71 +1395,113 @@ function renderCatalog(){
 }
 
 let pendingImports=[];
-let pendingImportAdditions=[];
-function parsePowerSchool(){
+function findExistingCourse(record){
+ const code=String(record.code||"").toUpperCase();
+ if(code){
+  const byCode=courses.find(c=>String(c.code||"").toUpperCase()===code);
+  if(byCode)return byCode;
+ }
+ const target=normName(record.name);
+ const byName=courses.find(c=>normName(c.name)===target);
+ if(byName)return byName;
+ const tokens=courseTokens(record.name).join(" ");
+ return courses.find(c=>courseTokens(c.name).join(" ")===tokens)||null;
+}
+function mergeCell(existing,incoming){
+ if(!incoming)return existing||{status:"not-available"};
+ const next=normalizeCell(incoming);
+ if(next.status==="graded")return next;
+ if(next.status==="in-progress")return next;   // 明确“未出分”时清除旧成绩
+ if(!existing||existing.status==="not-available")return next;
+ return existing;                               // Not available 不覆盖已有成绩
+}
+function mergeInto(c,record){
+ if(!c.code&&record.code)c.code=record.code;
+ if(typeof record.credits==="number"&&record.credits>0)c.credits=record.credits;
+ c.s1=mergeCell(c.s1,record.s1);
+ c.s2=mergeCell(c.s2,record.s2);
+ if(c.s1.status==="not-available"&&c.s2.status==="not-available")c.s1={status:"in-progress"};
+}
+async function parsePowerSchool(){
+ await courseDatabaseReady;
  const grades=document.getElementById("gradesText").value;
- pendingImports=parseGradeRecords(grades);
+ pendingImports=parseTermRecords(grades).filter(r=>!isCollegeReadiness(r));
  pendingImports.forEach(r=>{
-   const match=matchDatabaseCourse(r);
-   r.code=r.code||match?.code||"";
-   r.databaseMatch=match;
-   r.credits=match?.credits??0;
-   r.notForGpa=!!match && match.credits===null;
+  const match=matchDatabaseCourse(r);
+  r.code=r.code||match?.code||"";
+  r.databaseMatch=match;
+  r.credits=match?match.credits:r.credits;
+  r.existing=findExistingCourse(r);
  });
  renderPreview();
 }
-function renderPreview(){
- const status=document.getElementById("importStatus"), box=document.getElementById("preview");
- if(!pendingImports.length){
-   status.textContent=t("noMatches");
-   status.className="status warning"; box.innerHTML=""; return;
- }
- const missing=pendingImports.filter(x=>!x.credits&&!x.notForGpa).length;
+function updateImportStatus(){
+ const missing=pendingImports.filter(r=>!r.credits&&r.credits!==null).length;
+ const status=document.getElementById("importStatus");
  status.textContent=formatText(missing?"detectedMissing":"detectedComplete",{count:pendingImports.length,missing});
  status.className="status "+(missing?"warning":"success");
- box.innerHTML=`<h3>${t("detectedCourses")}</h3><table><thead><tr><th>${t("code")}</th><th>${t("course")}</th><th>${t("grade")}</th><th>${t("percentage")}</th><th>${t("credits")}</th></tr></thead><tbody>
- ${pendingImports.map((r,i)=>`<tr class="${r.credits||r.notForGpa?"":"credit-unmatched"}"><td>${escapeHtml(r.code)}</td><td>${escapeHtml(r.databaseMatch?.name||r.name)}</td><td>${escapeHtml(r.letter)}</td><td>${r.percent}%</td><td>${r.notForGpa?"N/A":`<input class="preview-credit" data-import-index="${i}" type="number" min="0" step="0.01" value="${r.credits?escapeHtml(r.credits):""}" placeholder="${t("enterCredits")}" oninput="updatePendingCredit(this)">`}</td></tr>`).join("")}
- </tbody></table><div class="import-actions"><button class="btn primary" onclick="importCourses()">${t("importButton")}</button></div>`;
+}
+function renderPreview(){
+ const status=document.getElementById("importStatus"),box=document.getElementById("preview");
+ if(!pendingImports.length){
+  status.textContent=t("noMatches");
+  status.className="status warning";box.innerHTML="";return;
+ }
+ box.innerHTML=`<h3>${t("detectedCourses")}</h3><table><thead><tr><th>${t("status")}</th><th>${t("code")}</th><th>${t("course")}</th><th>S1</th><th>S2</th><th>${t("credits")}</th></tr></thead><tbody>
+ ${pendingImports.map((r,i)=>`<tr class="${!r.credits&&r.credits!==null?"credit-unmatched":""}"><td><span class="badge ${r.existing?"":"new"}">${r.existing?t("updateBadge"):t("newBadge")}</span></td><td>${escapeHtml(r.code)}</td><td>${escapeHtml(r.databaseMatch?.name||r.name)}</td><td>${cellText(r.s1)}</td><td>${cellText(r.s2)}</td><td>${r.credits===null?"N/A":`<input class="preview-credit" data-import-index="${i}" type="number" min="0" step="0.5" value="${r.credits||""}" placeholder="${t("enterCredits")}" oninput="updatePendingCredit(this)">`}</td></tr>`).join("")}
+ </tbody></table><div class="import-actions"><button class="btn primary" onclick="importCourses()">${t("mergeImport")}</button></div>`;
+ updateImportStatus();
 }
 function updatePendingCredit(input){
  const record=pendingImports[Number(input.dataset.importIndex)];
  if(!record)return;
  const amount=Number(input.value);
  record.credits=Number.isFinite(amount)&&amount>=0?amount:0;
- record.notForGpa=false;
  input.closest("tr").classList.toggle("credit-unmatched",!record.credits);
-
- const missing=pendingImports.filter(x=>!x.credits&&!x.notForGpa).length;
- const status=document.getElementById("importStatus");
- status.textContent=formatText(missing?"detectedMissing":"detectedComplete",{count:pendingImports.length,missing});
- status.className="status "+(missing?"warning":"success");
+ updateImportStatus();
+}
+function countGradeClears(){
+ const affected=new Set();
+ for(const r of pendingImports){
+  const existing=findExistingCourse(r);
+  if(!existing)continue;
+  for(const term of ["s1","s2"]){
+   if(r[term]&&r[term].status==="in-progress"&&existing[term]&&existing[term].status==="graded")affected.add(existing);
+  }
+ }
+ return affected.size;
 }
 function importCourses(){
  if(!pendingImports.length)return;
- const additions=pendingImports.filter(r=>r.credits>0&&!r.notForGpa).map(r=>({name:r.databaseMatch?.name||r.name,code:r.code,grade:r.percent,credits:r.credits}));
- if(!additions.length){alert(t("noCreditsToImport"));return}
- pendingImportAdditions=additions;
- if(courses.length){openImportChoice();return}
- commitImportedCourses(false);
+ const clears=countGradeClears();
+ if(clears&&!confirm(formatText("clearGradesConfirm",{count:clears})))return;
+ let added=0,updated=0;
+ for(const r of pendingImports){
+  if(isCollegeReadiness(r))continue;
+  const existing=findExistingCourse(r);
+  if(existing){mergeInto(existing,r);updated++}
+  else{
+   const s1=normalizeCell(r.s1),s2=normalizeCell(r.s2);
+   courses.push({
+    name:r.databaseMatch?.name||r.name,
+    code:r.code||r.databaseMatch?.code||"",
+    credits:r.credits===null?null:(Number(r.credits)||0),
+    s1:s1.status==="not-available"&&s2.status==="not-available"?{status:"in-progress"}:s1,
+    s2
+   });
+   added++;
+  }
+ }
+ save();pendingImports=[];renderPreview();
+ activeTerm=hasS2Grades()?"s2":"s1";
+ localStorage.setItem(TERM_KEY,activeTerm);
+ render();
+ const status=document.getElementById("importStatus");
+ status.textContent=formatText("mergedStatus",{added,updated});
+ status.className="status success";
 }
-function openImportChoice(){
- const dialog=document.getElementById("importChoiceDialog");
- dialog.style.display="flex";
- dialog.querySelector("button").focus();
-}
-function closeImportChoice(){
- document.getElementById("importChoiceDialog").style.display="none";
- pendingImportAdditions=[];
-}
-function commitImportedCourses(overwrite){
- const additions=pendingImportAdditions;
- if(!additions.length)return;
- document.getElementById("importChoiceDialog").style.display="none";
- courses=overwrite?additions:courses.concat(additions);
- save();render();pendingImports=[];pendingImportAdditions=[];renderPreview();
- document.getElementById("importStatus").textContent=formatText(overwrite?"importedOverwritten":"importedKept",{count:additions.length});
- document.getElementById("importStatus").className="status success";
-}
+
+
 function openGuide(){
  const dialog=document.getElementById("guideDialog");
  dialog.style.display="flex";
@@ -792,6 +1509,8 @@ function openGuide(){
 }
 function closeGuide(){document.getElementById("guideDialog").style.display="none"}
 applyLanguage();
-loadHostedCourseDatabase();
+courseDatabaseReady=loadHostedCourseDatabase();
+
 </script>
-</body></html>
+</body>
+</html>
