@@ -181,6 +181,7 @@ a{color:inherit;text-decoration:none}
   margin:10px 0 10px;color:var(--text);font-variant-numeric:tabular-nums;
 }
 .hero-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hero-disclaimer{font-size:11px;color:var(--faint);margin-top:7px;letter-spacing:.02em}
 .dash-side{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
 .stat{
   background:var(--surface);padding:15px 17px;min-height:92px;
@@ -449,7 +450,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
     <div class="panel-head">
       <div>
         <h2 data-i18n="importTitle">Import from PowerSchool</h2>
-        <p class="panel-note" data-i18n="importNote">Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is skipped automatically.</p>
+        <p class="panel-note" data-i18n="importNote">Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is included in GPA.</p>
       </div>
       <button class="icon-btn" type="button" onclick="toggleImporter()" aria-label="Close">×</button>
     </div>
@@ -474,6 +475,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
       <div class="hero-eyebrow" id="hero-label">S1 GPA</div>
       <div class="hero-value" id="gpa-active">—</div>
       <div class="hero-meta" id="hero-meta"></div>
+      <p class="hero-disclaimer" data-i18n="gpaDisclaimer">For reference only</p>
     </div>
     <div class="dash-side">
       <div class="stat" id="stat-s1">
@@ -499,7 +501,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
       </div>
       <div class="stat" id="stat-avg">
         <div>
-          <div class="stat-label" data-i18n="weightedAverage">Weighted average</div>
+          <div class="stat-label" data-i18n="weightedAverage">Average</div>
           <div class="stat-value" id="avg">—</div>
         </div>
         <div class="stat-sub" id="sub-avg"></div>
@@ -576,7 +578,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
       <h3 id="catalogTitle" data-i18n="courseCatalog">Course Catalog</h3>
       <button class="icon-btn" type="button" onclick="closeCatalog()" aria-label="Close">×</button>
     </div>
-    <p class="catalog-meta" data-i18n="catalogSource">Source: VMA 2026–2027 US Track Course Catalogue. Date of last update: Sep 22, 2026</p>
+    <p class="catalog-meta" data-i18n="catalogSource">Source: VMA Course Catalogue · 139 courses</p>
     <input id="catalogSearch" class="catalog-search" type="search" oninput="renderCatalog()" data-i18n-placeholder="catalogSearchPlaceholder" placeholder="Search by course name or code...">
     <div id="catalogList" class="catalog-list"></div>
     <div class="import-choice-actions">
@@ -587,8 +589,8 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
 
 <script>
 
-const INCLUDE_PASS_GRADES=false;
-const EXCLUDE_COLLEGE_READINESS=true;
+const INCLUDE_PASS_GRADES=true;
+const EXCLUDE_COLLEGE_READINESS=false;
 const STORAGE_KEY="gradepilot-s1s2";
 const TERM_KEY="gradepilot-s1s2-term";
 let courseDatabaseReady=Promise.resolve();
@@ -601,14 +603,14 @@ const scales={
 let language=localStorage.getItem("gradepilot-language")==="en"?"en":"zh";
 const translations={
  en:{
-  guide:"Guide",language:"Language",scale:"Scale",heroTitle:"Your academic snapshot",heroSubtitle:"Track courses, credits, grades, and calculate your GPA instantly.",reset:"Reset",importPowerSchool:"Import from PowerSchool",addCourse:"+ Add course",importTitle:"Import from PowerSchool",importNote:"Paste PowerSchool grades. Credits are matched from the latest 2026–2027 course database.",powerSchoolGrades:"PowerSchool Grades",gradesPlaceholder:"Paste the copied PowerSchool grades page here...",detectCourses:"Detect Courses",clear:"Clear",cumulativeGpa:"Cumulative GPA",totalCredits:"Total credits",averagePercentage:"Average percentage",courses:"Courses",courseList:"Courses",code:"Code",course:"Course",grade:"Grade",credits:"Credits",points:"Points",noCourses:"No courses yet. Add your first course.",footer:"Grades use a standard configurable scale. GPA is unweighted, but calculated based on the corresponding course credits. Your data is saved locally in this browser.",importCourses:"Import courses",importChoiceText:"You already have courses saved. Would you like to keep them and add the imported courses, or overwrite them?",cancel:"Cancel",keepAdd:"Keep & Add",overwrite:"Overwrite",guideTitle:"How to use GradePilot",guideIntro:"Track courses manually or import them from PowerSchool.",guideStep1Title:"1. Add and edit courses",guideStep1Text:"Use Add course to enter a course code, name, percentage, and credits. Changes are saved locally.",guideStep2Title:"2. Import from PowerSchool",guideStep2Text:"Paste your PowerSchool grades, then select Detect Courses. Credits are matched from the 2026–2027 course database.",guideStep3Title:"3. Check credits",guideStep3Text:"Review the preview. Unmatched credits are highlighted and can be entered manually.",guideStep4Title:"4. Choose how to import",guideStep4Text:"When courses already exist, choose whether to keep them or overwrite them.",close:"Close",newCourse:"New Course",deleteCourse:"Delete course",resetConfirm:"Reset all courses? This will clear your current courses.",noMatches:"No confident course/grade/percentage matches were detected. Try pasting the copied PowerSchool text again.",detectedMissing:"Detected {count} course(s). {missing} course(s) need a database match or manual credit. Try checking the Course Catalog at the top of the page and filling in the credit manually. You can contact Byron via DingTalk or WeChat to have the database updated.",detectedComplete:"Detected {count} course(s). All detected courses have credits.",detectedCourses:"Detected Courses",percentage:"Percentage",enterCredits:"Enter credits",importButton:"Import Courses",noCreditsToImport:"No courses with matched credits can be imported yet.",importedKept:"Imported {count} course(s). Previous courses were kept.",importedOverwritten:"Imported {count} course(s). Previous courses were overwritten."
+  guide:"Guide",language:"Language",scale:"Scale",heroTitle:"Your academic snapshot",heroSubtitle:"Track courses, credits, grades, and calculate your GPA instantly.",reset:"Reset",importPowerSchool:"Import from PowerSchool",addCourse:"+ Add course",importTitle:"Import from PowerSchool",importNote:"Paste PowerSchool grades. Credits are matched from the course database.",powerSchoolGrades:"PowerSchool Grades",gradesPlaceholder:"Paste the copied PowerSchool grades page here...",detectCourses:"Detect Courses",clear:"Clear",cumulativeGpa:"Cumulative GPA",totalCredits:"Total credits",averagePercentage:"Average percentage",courses:"Courses",courseList:"Courses",code:"Code",course:"Course",grade:"Grade",credits:"Credits",points:"Points",noCourses:"No courses yet. Add your first course.",footer:"Grades use a standard configurable scale. GPA is weighted by course credits. Your data is saved locally in this browser.",importCourses:"Import courses",importChoiceText:"You already have courses saved. Would you like to keep them and add the imported courses, or overwrite them?",cancel:"Cancel",keepAdd:"Keep & Add",overwrite:"Overwrite",guideTitle:"How to use GradePilot",guideIntro:"Track courses manually or import them from PowerSchool.",guideStep1Title:"1. Add and edit courses",guideStep1Text:"Use Add course to enter a course code, name, percentage, and credits. Changes are saved locally.",guideStep2Title:"2. Import from PowerSchool",guideStep2Text:"Paste your PowerSchool grades, then select Detect Courses. Credits are matched from the course database.",guideStep3Title:"3. Check credits",guideStep3Text:"Review the preview. Unmatched credits are highlighted and can be entered manually.",guideStep4Title:"4. Choose how to import",guideStep4Text:"When courses already exist, choose whether to keep them or overwrite them.",close:"Close",newCourse:"New Course",deleteCourse:"Delete course",resetConfirm:"Reset all courses? This will clear your current courses.",noMatches:"No confident course/grade/percentage matches were detected. Try pasting the copied PowerSchool text again.",detectedMissing:"Detected {count} course(s). {missing} course(s) need a database match or manual credit. Try checking the Course Catalog at the top of the page and filling in the credit manually. You can contact Byron via DingTalk or WeChat to have the database updated.",detectedComplete:"Detected {count} course(s). All detected courses have credits.",detectedCourses:"Detected Courses",percentage:"Percentage",enterCredits:"Enter credits",importButton:"Import Courses",noCreditsToImport:"No courses with matched credits can be imported yet.",importedKept:"Imported {count} course(s). Previous courses were kept.",importedOverwritten:"Imported {count} course(s). Previous courses were overwritten."
  },
  zh:{
-  guide:"使用说明",language:"语言",scale:"Scale",heroTitle:"学业概览",heroSubtitle:"记录课程、学分和成绩，即时计算 GPA。",reset:"重置",importPowerSchool:"从 PowerSchool 导入",addCourse:"+ 添加课程",importTitle:"从 PowerSchool 导入",importNote:"复制Powerschool成绩与出勤界面的表格，粘贴到下方文本框；学分会从最新的 2026–2027 课程数据库自动匹配。",powerSchoolGrades:"PowerSchool 成绩",gradesPlaceholder:"在此粘贴复制的 PowerSchool 成绩页面...",detectCourses:"识别课程",clear:"清除",cumulativeGpa:"累计 GPA",totalCredits:"总学分",averagePercentage:"平均百分比",courses:"课程数量",courseList:"课程",code:"代码",course:"课程",grade:"成绩",credits:"学分",points:"绩点",noCourses:"还没有课程，添加第一门课程吧。",footer:"成绩采用可切换的标准评分体系，GPA 按未加权显示。计算数据仅保存在此浏览器中。",importCourses:"导入课程",importChoiceText:"你已经保存了课程。请选择保留原课程并追加，或使用本次导入内容覆盖原课程。",cancel:"取消",keepAdd:"保留并追加",overwrite:"覆盖原课程",guideTitle:"GradePilot 使用说明",guideIntro:"你可以手动记录课程，也可以从 PowerSchool 导入。",guideStep1Title:"1. 添加和编辑课程",guideStep1Text:"点击“添加课程”填写课程代码、名称、百分比和学分；修改会自动保存在本浏览器。",guideStep2Title:"2. 从 PowerSchool 导入",guideStep2Text:"粘贴 PowerSchool 成绩后点击“识别课程”；学分会从 2026–2027 课程数据库自动匹配。",guideStep3Title:"3. 检查学分",guideStep3Text:"查看预览；未匹配的学分会标红，可直接手动填写。",guideStep4Title:"4. 选择导入方式",guideStep4Text:"若已有课程，可选择保留并追加，或覆盖原课程。",close:"关闭",newCourse:"新课程",deleteCourse:"删除课程",resetConfirm:"重置全部课程吗？这会清空当前课程。",noMatches:"未识别到可信的课程、成绩和百分比组合。请重新粘贴 PowerSchool 文本。",detectedMissing:"已识别 {count} 门课程；其中 {missing} 门未在数据库中匹配到学分，请查询页面右上方课程目录后手动填写。可以通过钉钉/微信联系Byron更新数据库。",detectedComplete:"已识别 {count} 门课程，所有课程均已填写学分。",detectedCourses:"已识别课程",percentage:"百分比",enterCredits:"填写学分",importButton:"导入课程",noCreditsToImport:"没有可导入的已填写学分课程。",importedKept:"已导入 {count} 门课程，原有课程已保留。",importedOverwritten:"已导入 {count} 门课程，原有课程已被覆盖。"
+  guide:"使用说明",language:"语言",scale:"Scale",heroTitle:"学业概览",heroSubtitle:"记录课程、学分和成绩，即时计算 GPA。",reset:"重置",importPowerSchool:"从 PowerSchool 导入",addCourse:"+ 添加课程",importTitle:"从 PowerSchool 导入",importNote:"复制 PowerSchool 成绩与出勤界面的表格，粘贴到下方文本框；学分会从课程数据库自动匹配。",powerSchoolGrades:"PowerSchool 成绩",gradesPlaceholder:"在此粘贴复制的 PowerSchool 成绩页面...",detectCourses:"识别课程",clear:"清除",cumulativeGpa:"累计 GPA",totalCredits:"总学分",averagePercentage:"平均百分比",courses:"课程数量",courseList:"课程",code:"代码",course:"课程",grade:"成绩",credits:"学分",points:"绩点",noCourses:"还没有课程，添加第一门课程吧。",footer:"成绩采用可切换的标准评分体系，GPA 按课程学分加权计算。计算数据仅保存在此浏览器中。",importCourses:"导入课程",importChoiceText:"你已经保存了课程。请选择保留原课程并追加，或使用本次导入内容覆盖原课程。",cancel:"取消",keepAdd:"保留并追加",overwrite:"覆盖原课程",guideTitle:"GradePilot 使用说明",guideIntro:"你可以手动记录课程，也可以从 PowerSchool 导入。",guideStep1Title:"1. 添加和编辑课程",guideStep1Text:"点击“添加课程”填写课程代码、名称、百分比和学分；修改会自动保存在本浏览器。",guideStep2Title:"2. 从 PowerSchool 导入",guideStep2Text:"粘贴 PowerSchool 成绩后点击“识别课程”；学分会从课程数据库自动匹配。",guideStep3Title:"3. 检查学分",guideStep3Text:"查看预览；未匹配的学分会标红，可直接手动填写。",guideStep4Title:"4. 选择导入方式",guideStep4Text:"若已有课程，可选择保留并追加，或覆盖原课程。",close:"关闭",newCourse:"新课程",deleteCourse:"删除课程",resetConfirm:"重置全部课程吗？这会清空当前课程。",noMatches:"未识别到可信的课程、成绩和百分比组合。请重新粘贴 PowerSchool 文本。",detectedMissing:"已识别 {count} 门课程；其中 {missing} 门未在数据库中匹配到学分，请查询页面右上方课程目录后手动填写。可以通过钉钉/微信联系Byron更新数据库。",detectedComplete:"已识别 {count} 门课程，所有课程均已填写学分。",detectedCourses:"已识别课程",percentage:"百分比",enterCredits:"填写学分",importButton:"导入课程",noCreditsToImport:"没有可导入的已填写学分课程。",importedKept:"已导入 {count} 门课程，原有课程已保留。",importedOverwritten:"已导入 {count} 门课程，原有课程已被覆盖。"
  }
 };
-Object.assign(translations.en,{courseCatalog:"Course Catalog",catalogSource:"Source: VMA 2026–2027 US Track Course Catalogue. Date of last update: Sep 22, 2026",catalogSearchPlaceholder:"Search by course name or code...",guideTitle:"How to use VMA GPA Calculator"});
-Object.assign(translations.zh,{courseCatalog:"课程目录",catalogSource:"数据来源：VMA 2026–2027 US Track Course Catalogue. 数据仅供参考 最近更新日期: 2026/09/22",catalogSearchPlaceholder:"按课程名称或代码搜索...",guideTitle:"VMA GPA Calculator 使用说明"});
+Object.assign(translations.en,{courseCatalog:"Course Catalog",catalogSource:"Source: VMA Course Catalogue · 139 courses",catalogSearchPlaceholder:"Search by course name or code...",guideTitle:"How to use VMA GPA Calculator",gpaDisclaimer:"For reference only"});
+Object.assign(translations.zh,{courseCatalog:"课程目录",catalogSource:"数据来源：VMA 课程目录 · 139 门",catalogSearchPlaceholder:"按课程名称或代码搜索...",guideTitle:"VMA GPA Calculator 使用说明",gpaDisclaimer:"仅供参考"});
 Object.assign(translations.en,{
  term:"Term",termYear:"Year",gradedCredits:"GPA credits",inProgress:"In progress",notCounted:"Not in GPA",
  noCoursesThisTerm:"No courses in this term.",inProgressOnly:"In progress",gradedShort:"graded",countedShort:"counted",
@@ -616,11 +618,11 @@ Object.assign(translations.en,{
  mergedStatus:"Merged {added} new and {updated} existing course(s).",
  clearTermConfirm:"This removes the grade in the other term for this course. Continue?",
  clearGradesConfirm:"This import sets {count} graded course(s) to in progress and clears the existing grades. Continue?",
- weightedAverage:"Weighted average",addCourseLabel:"Add course",languageLabel:"Language",
+ weightedAverage:"Average",addCourseLabel:"Add course",languageLabel:"Language",
  courseCount:"{count} course(s)",
- footer:"S1 and S2 GPA are calculated separately and weighted by course credits. College Readiness is excluded automatically. Data is saved locally in this browser.",
+ footer:"S1 and S2 GPA are calculated separately and weighted by course credits. College Readiness is included in GPA. Data is saved locally in this browser.",
  heroSubtitle:"Track S1 and S2 separately and see each term's GPA instantly.",
- importNote:"Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is skipped automatically.",
+ importNote:"Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is included in GPA.",
  guideStep4Title:"4. Merge the new term",
  guideStep4Text:"When you import again, grades merge into the same courses. The term not in this import is kept."
 });
@@ -631,11 +633,11 @@ Object.assign(translations.zh,{
  mergedStatus:"已合并 {added} 门新课程，更新 {updated} 门已有课程。",
  clearTermConfirm:"这会清除该课程另一学期的成绩，确定继续吗？",
  clearGradesConfirm:"本次导入会把 {count} 门已出分课程改为进行中，并清除已有成绩。是否继续？",
- weightedAverage:"加权均分",addCourseLabel:"添加课程",languageLabel:"Language",
+ weightedAverage:"均分",addCourseLabel:"添加课程",languageLabel:"Language",
  courseCount:"{count} 门课程",
- footer:"S1 与 S2 的 GPA 分别计算，按课程学分加权；College Readiness 已自动排除。数据仅保存在此浏览器中。",
+ footer:"S1 与 S2 的 GPA 分别计算，按课程学分加权；College Readiness 计入 GPA。数据仅保存在此浏览器中。",
  heroSubtitle:"分别记录 S1 / S2 成绩，实时查看每个学期的 GPA。",
- importNote:"粘贴复制的 PowerSchool 成绩页面；S1 与 S2 会分别识别，重复导入时按课程合并，另一学期不受影响。College Readiness 会自动跳过。",
+ importNote:"粘贴复制的 PowerSchool 成绩页面；S1 与 S2 会分别识别，重复导入时按课程合并，另一学期不受影响。College Readiness 计入 GPA。",
  guideStep4Title:"4. 合并新学期成绩",
  guideStep4Text:"再次导入时会合并到同一门课程，本次未识别到的学期会保留原成绩。"
 });
@@ -644,7 +646,8 @@ function t(key){return translations[language][key]||translations.en[key]||key}
 function formatText(key,values){let output=t(key);Object.entries(values||{}).forEach(([name,value])=>output=output.replace(`{${name}}`,value));return output}
 function setLanguage(value){language=value==="zh"?"zh":"en";localStorage.setItem("gradepilot-language",language);applyLanguage()}
 function applyLanguage(){document.documentElement.lang=language==="zh"?"zh-CN":"en";document.getElementById("language").value=language;document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active",b.dataset.lang===language));document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));render();if(pendingImports.length)renderPreview();if(document.getElementById("catalogDialog").style.display==="flex")renderCatalog()}
-function points(n){
+function points(n,letter){
+ if(String(letter||"").toUpperCase()==="P")return [0,4.3,"P"];
  n=Number(n)||0; let s=scales[document.getElementById("scale").value];
  return s.find(x=>n>=x[0])||s[s.length-1];
 }
@@ -669,7 +672,7 @@ function loadCourses(){
  let list=[];
  try{list=JSON.parse(raw)||[]}catch(_){list=[]}
  if(!Array.isArray(list))list=[];
- return list.filter(x=>x&&typeof x==="object").map(migrateCourse).filter(c=>!isCollegeReadiness(c));
+ return list.filter(x=>x&&typeof x==="object").map(migrateCourse).filter(c=>!isCollegeReadiness(c)&&isPlausibleCourseName(c.name));
 }
 function termCredits(c){
  const credits=Number(c.credits);
@@ -702,7 +705,7 @@ function termStats(term){
   if(!isCountedForGpa(c,cell))continue;
   const tc=termCredits(c);
   credits+=tc;
-  weighted+=points(cell.percent)[1]*tc;
+  weighted+=points(cell.percent,cell.letter)[1]*tc;
   pctSum+=cell.percent;
   wPct+=cell.percent*tc;
   graded++;
@@ -764,7 +767,7 @@ function pointsLabel(c,cell){
  if(isCollegeReadiness(c))return `<span class="badge warn">${t("notCounted")}</span>`;
  if(cell.letter==="P"&&!INCLUDE_PASS_GRADES)return `<span class="badge warn">${t("notCounted")}</span>`;
  if(termCredits(c)<=0)return "N/A";
- const p=points(cell.percent);
+ const p=points(cell.percent,cell.letter);
  return `${escapeHtml(cell.letter)} · ${p[1].toFixed(1)}`;
 }
 function termTypeOf(c){
@@ -974,7 +977,7 @@ function isPlausibleCourseName(name){
   if(!/[A-Za-z]/.test(name))return false;
   if(/@/.test(name))return false;
   if(/^(?:rm|email|attendance|course|teacher|student|grade)\b/i.test(name))return false;
-  const blocked=["not available","attendance","attendance by class","attendance totals","advisory","self study","self-study","pshe","period","term","semester","days","time"];
+  const blocked=["not available","attendance","attendance by class","attendance totals","advisory","self study","self-study","study hall","pshe","period","term","semester","days","time"];
   return !blocked.includes(normal);
 }
 // 旧的学生端 Email 锚点方案，仅在没有 Rm: 的页面作为兜底。
@@ -985,7 +988,7 @@ function parseGradeRecordsByEmail(text){
     .replace(/[\t\f\v]+/g," ");
   const emailAnchors=[...source.matchAll(/\bEmail\b/gi)];
   const detected=[];
-  const blockedNames=["email","teacher","room","rm","attendance","attendance by class","attendance totals","advisory","self study","self-study","pshe","college readiness","not available","course","period","term","semester","days","time","exp","s1","s2","absences","tardies"];
+  const blockedNames=["email","teacher","room","rm","attendance","attendance by class","attendance totals","advisory","self study","self-study","study hall","pshe","college readiness","not available","course","period","term","semester","days","time","exp","s1","s2","absences","tardies"];
   for(let i=0;i<emailAnchors.length;i++){
     const anchor=emailAnchors[i];
     const start=i?emailAnchors[i-1].index+emailAnchors[i-1][0].length:0;
@@ -1219,64 +1222,78 @@ function matchCredits(record, credits){
 
 // Official 2026–2027 VMA US Track course catalogue. Only formal course
 // entries are included; prerequisite references are intentionally omitted.
-const defaultCourseDatabase=`RE102|College Readiness I|2
-RE202|College Readiness II|2
-RE302|College Readiness III|2
-RE402|College Readiness IV|2
-PSHE102|PSHE I|N/A
-PSHE202|PSHE II|N/A
-PSHE302|PSHE III|N/A
-PSHE402|PSHE IV|N/A
-ENG101|ELL English Language Development Ab Initio|10
-ENG209|ELL English Language Development 1|10
-ENG210|ELL English Language Development 2|5
-ENG312|ELL English Language Development 3|5
-ENG313|ELL English Language Development 4|10
-ENG107|English 1|10
-ENG108|English 1 Honors|10
-ENG206|English 2 Remediation|20
-ENG207|English 2|10
-ENG208|English 2 Honors Literary Analysis & Composition|10
-ENG211|Communication: Public Speaking and Debate|5
-ENG305|English 3|10
-ENG309|Introduction to Creative Writing|5
-ENG310|Journalism Writing|5
-ENG318|English 3 Honors|10
-ENG401|English 4|10
-ENG501|AP English Literature and Composition|10
-ENG502|AP English Language and Composition|10
-SPA201|Spanish I|10
-SPA301|Spanish II|10
-GER201|German I|10
-GER301|German II|10
-SCI204|Integrated Science I|10
-SCI208|Integrated Science I Honors|10
-SCI303|Integrated Science II|10
-SCI501|AP Environmental Science|10
+const defaultCourseDatabase=`ART200|General Visual Art Foundation|5
+ART214|Wood Art II|5
+ART310|3D Modeling and Print|5
+ART313|Print Making|5
+ART314|Wood Art III|5
+ART501|AP 2D Art and Design|10
+ART502|AP 3D Art and Design|10
+ART503|AP Drawing|10
+ARTA200|Practice in Art History|
+ARTA201|Foundation Core|
+ARTA220|Digital Mediums Applications|
+ARTA316|History and Research in the Arts I|
+ARTA401|Graphic Studio|10
+ARTA403|Fashion Studio|10
+ARTA405|Product Studio|10
+ARTA406|Animation and Moving Image Studio|10
+ARTA410|Portfolio Development I *|20
+ARTA412|Portfolio Development II *|10
+ARTA416|History and Research in the Arts II|
+ARTA601|Modern and Contemporary Art|10
+ARTA699|Art Capstone|10
 BIO204|Biology|10
-BIO303|Botany|5
 BIO501|AP Biology|10
 CHE204|Chemistry|10
 CHE303|Chemistry of Cooking|5
 CHE501|AP Chemistry|10
-PHY204|Physics|10
-PHY303|Astronomy|5
-PHY501|AP Physics 1: Algebra-Based|10
-PHY502|AP Physics 2: Algebra-Based|10
-PHY503|AP Physics C: Mechanics|5
-PHY504|AP Physics C: Electricity and Magnetism|5
+CHI102|Chinese 1|10
+CHI202|Chinese 2|5
+CHI302|Chinese 3|5
+CHI401|Selected Chinese Classics Reading|5
+CHI405|Intercultural Communication and Studies|5
+CHI406|Comparative Literature and World Literature|5
 CSE102|Information and Communication Technology|5
 CSE202|Information Technology|5
-CSE302|Programming with Java|5
-CSE303|Web Design & Internet|5
+CSE303|Website Design and Internet|5
 CSE304|Programming with Python|5
 CSE400|Introduction to Artificial Intelligence|5
 CSE501|AP Computer Science A|10
 CSE502|AP Computer Science Principles|10
+DAN203|Dance II|5
+DAN303|Dance III|5
+ECO501|AP Microeconomics|10
+ECO502|AP Macroeconomics|10
 EGR200|Introduction to CAD|5
 EGR303|Design Thinking|5
-EGR309|Programming with Electronics|5
 EGR403|Robotics Engineering|10
+ENG101|ELL Ab Initio|10
+ENG107|English 1|10
+ENG206|English 2 Remediation|20
+ENG207|English 2|10
+ENG208|English 2 Honors|10
+ENG209|ELL 1|10
+ENG210|ELL 2|5
+ENG211|Public Speaking & Debate|5
+ENG305|English 3|10
+ENG312|ELL 3|5
+ENG313|ELL 4|10
+ENG318|English 3 Honors|10
+ENG401|English 4|10
+ENG501|AP English Literature and Composition|10
+ENG502|AP English Language and Composition|10
+GEO201|Geography and World History|5
+GEO501|AP Human Geography|10
+GER201|German 1|10
+GER301|German 2|10
+HIS203|Chinese and World History|5
+HIS302|Politics and International Relations|5
+HIS304|US History|10
+HIS308|Politics and International Relations Honors|5
+HIS501|AP United States History|10
+HIS503|AP World History: Modern|10
+HIS508|AP Art History|10
 MATH101|Pre-Algebra|10
 MATH105|Algebra I|10
 MATH205|Algebra II|10
@@ -1288,18 +1305,44 @@ MATH503|AP Statistics|10
 MATH504|AP Precalculus|10
 MATH604|Financial Mathematics|10
 MATH606|Introduction to Linear Algebra|10
-ECO501|AP Microeconomics|10
-ECO502|AP Macroeconomics|10
-GEO201|Geography and World History|5
-GEO501|AP Human Geography|10
-HIS203|Chinese and World History|5
-HIS302|Politics and International Relations|5
-HIS304|US History|10
-HIS308|Politics and International Relations Honors|5
-HIS501|AP United States History|10
-HIS503|AP World History: Modern|10
-HIS508|AP Art History|10
-HIS601|Introduction to Philosophy|10
+MUS203|Vocal Music|5
+MUS207|Introduction to Western Music|5
+MUS216|Electone|5
+MUS217|Piano|5
+MUS410|Chorus|10
+MUSA101|Introduction to Music Theory|
+MUSA105|Introduction to Ear Training|
+MUSA115|Performance and Repertoire I|
+MUSA201|Advanced Music Theory|
+MUSA205|Performance and Research I|
+MUSA215|Performance and Repertoire II|
+MUSA225|Pianist Studio II|
+MUSA305|Performance and Research II|
+MUSA315|Performance and Repertoire III|
+MUSA325|Pianist Studio III|
+MUSA410|Chorus|
+MUSA413|Chamber Music and Lieder|
+MUSA414|Orchestra|
+MUSA415|Performance and Repertoire IV|
+MUSA425|Pianist Studio IV|
+MUSA501|AP Music Theory|
+MUSA699|Music Capstone|
+PE101|Year 1 General PE|5
+PE200|Aquatics & Fitness|5
+PE211|Year 2 General PE|5
+PE214|Varsity Sports Leadership *|10
+PE300|Year 3 Physical Education: Individual Sport|5
+PE301|Year 3 Physical Education: Team Sport|5
+PE304|Badminton|5
+PE306|Volleyball|5
+PE316|Tennis|5
+PE400|Year 4 Physical Education: Individual Sport|5
+PE401|Year 4 Physical Education: Team Sport|5
+PHY204|Physics|10
+PHY501|AP Physics 1: Algebra-Based|10
+PHY502|AP Physics 2: Algebra-Based|10
+PHY503|AP Physics C: Mechanics|5
+PHY504|AP Physics C: Electricity and Magnetism|5
 PSY303|Psychology|5
 PSY501|AP Psychology|10
 RE103|Global Perspectives|10
@@ -1310,59 +1353,66 @@ RE303|Research Seminar II|5
 RE403|Research Seminar III|5
 RE504|AP Seminar|10
 RE505|AP Research|10
-CHI102|Chinese 1|10
-CHI202|Chinese 2|5
-CHI302|Chinese 3|5
-CHI401|Selected Chinese Classic Readings|5
-CHI405|Intercultural Communication and Studies|5
-CHI406|Comparative Literature and World Literature|5
-PE101|Year 1 General PE|5
-PE200|Aquatics & Fitness|5
-PE211|Year 2 General PE|5
-PE214|Varsity Sports Leadership|10
-PE300|Year 3 Physical Education: Individual Sport|5
-PE301|Year 3 Physical Education: Team Sport|5
-PE304|Badminton|5
-PE306|Volleyball|5
-PE316|Tennis|5
-PE400|Year 4 Physical Education: Individual Sport|5
-PE401|Year 4 Physical Education: Team Sport|5
-ART200|General Visual Art Foundation|5
-ART214|Wood Art II|5
-ART310|3D Modeling and Print|5
-ART313|Print Making|5
-ART314|Wood Art III|5
-ARTA401|Graphic Studio|10
-ARTA403|Fashion Studio|10
-ARTA405|Product Studio|10
-ARTA406|Animation and Moving Image Studio|10
-ARTA410|Portfolio Development I|20
-ARTA412|Portfolio Development II|10
-ART501|AP 2-D Art and Design|10
-ART502|AP 3-D Art and Design|10
-ART503|AP Drawing|10
-ARTA601|Modern and Contemporary Art|10
-ARTA699|Capstone|10
-DAN203|Dance II|5
-DAN303|Dance III|5
+SCI204|Integrated Science I|10
+SCI208|Integrated Science I Honors|10
+SCI303|Integrated Science II|10
+SCI501|AP Environmental Science|10
+SPA201|Spanish 1|10
+SPA301|Spanish 2|10
+TH202|Theatre|5
+TH403|Theatre Production|10
+BIO303|Botany|5
+CSE302|Programming with Java|5
 DAN403|Dance Performance|10
-MUS203|Vocal Music|5
-MUS207|Introduction to Western Music|5
-MUS216|Electone|5
-MUS217|Piano|5
+EGR309|Programming with Electronics|5
+ENG108|English 1 Honors|10
+ENG309|Introduction to Creative Writing|5
+ENG310|Journalism Writing|5
+HIS601|Introduction to Philosophy|10
 MUS403|Vocal Performance|10
 MUS408|Piano Performance Honors|10
-MUS410|Chorus|10
-TH202|Theatre|5
-TH403|Theatre Production|10`.split("\n").map(row=>{const [code,name,credits]=row.split("|");return {code,name,aliases:[],credits:credits==="N/A"?null:Number(credits)}});
+PHY303|Astronomy|5
+PSHE102|PSHE I|
+PSHE202|PSHE II|
+PSHE302|PSHE III|
+PSHE402|PSHE IV|
+RE102|College Readiness I|2
+RE202|College Readiness II|2
+RE302|College Readiness III|2
+RE402|College Readiness IV|2`.split("\n").map(row=>{const [code,name,credits]=row.split("|");return {code,name,aliases:[],credits:credits==="N/A"?null:Number(credits)}});
 let courseDatabase=defaultCourseDatabase;
+
+function mergeCourseDatabase(remote){
+  // 静态库是 base：保留 158 门（含 22 新增 / 11 legacy / 8 CR+PSHE），
+  // 云端只负责补 credits 和 aliases，不覆盖官方名称、不删除静态条目。
+  const byCode=new Map(courseDatabase.map(course=>[course.code,course]));
+  for(const raw of remote){
+    const code=String(raw.code||"").toUpperCase();
+    const name=String(raw.name||"");
+    if(!code||!name)continue;
+    const aliases=Array.isArray(raw.aliases)?raw.aliases.map(alias=>String(alias)).filter(Boolean):[];
+    const credits=raw.credits===null||raw.credits===undefined?null:Number(raw.credits);
+    const base=byCode.get(code);
+    if(!base){
+      const added={code,name,aliases:[...new Set(aliases)],credits};
+      courseDatabase.push(added);
+      byCode.set(code,added);
+      continue;
+    }
+    if(name!==base.name&&!base.aliases.includes(name))base.aliases.push(name);
+    for(const alias of aliases){
+      if(alias!==base.name&&!base.aliases.includes(alias))base.aliases.push(alias);
+    }
+    if(credits!==null)base.credits=credits;
+  }
+}
 
 async function loadHostedCourseDatabase(){
   try{
     const response=await fetch("/api/courses",{headers:{Accept:"application/json"}});
     const remote=await response.json();
     if(response.ok&&Array.isArray(remote)&&remote.length){
-      courseDatabase=remote.map(course=>({code:String(course.code||"").toUpperCase(),name:String(course.name||""),aliases:Array.isArray(course.aliases)?course.aliases.map(alias=>String(alias)):[],credits:course.credits===null?null:Number(course.credits)})).filter(course=>course.code&&course.name);
+      mergeCourseDatabase(remote);
       if(document.getElementById("catalogDialog").style.display==="flex")renderCatalog();
     }
   }catch(_){/* Static catalogue remains available when no API is deployed. */}
