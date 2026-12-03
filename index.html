@@ -450,7 +450,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
     <div class="panel-head">
       <div>
         <h2 data-i18n="importTitle">Import from PowerSchool</h2>
-        <p class="panel-note" data-i18n="importNote">Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is included in GPA.</p>
+        <p class="panel-note" data-i18n="importNote">Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is skipped automatically.</p>
       </div>
       <button class="icon-btn" type="button" onclick="toggleImporter()" aria-label="Close">×</button>
     </div>
@@ -590,7 +590,7 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
 <script>
 
 const INCLUDE_PASS_GRADES=true;
-const EXCLUDE_COLLEGE_READINESS=false;
+const EXCLUDE_COLLEGE_READINESS=true;
 const STORAGE_KEY="gradepilot-s1s2";
 const TERM_KEY="gradepilot-s1s2-term";
 let courseDatabaseReady=Promise.resolve();
@@ -620,9 +620,9 @@ Object.assign(translations.en,{
  clearGradesConfirm:"This import sets {count} graded course(s) to in progress and clears the existing grades. Continue?",
  weightedAverage:"Average",addCourseLabel:"Add course",languageLabel:"Language",
  courseCount:"{count} course(s)",
- footer:"S1 and S2 GPA are calculated separately and weighted by course credits. College Readiness is included in GPA. Data is saved locally in this browser.",
+ footer:"S1 and S2 GPA are calculated separately and weighted by course credits. College Readiness is excluded automatically. Data is saved locally in this browser.",
  heroSubtitle:"Track S1 and S2 separately and see each term's GPA instantly.",
- importNote:"Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is included in GPA.",
+ importNote:"Paste the copied PowerSchool grades. S1 and S2 are detected separately; re-importing merges by course and keeps the other term. College Readiness is skipped automatically.",
  guideStep4Title:"4. Merge the new term",
  guideStep4Text:"When you import again, grades merge into the same courses. The term not in this import is kept."
 });
@@ -635,9 +635,9 @@ Object.assign(translations.zh,{
  clearGradesConfirm:"本次导入会把 {count} 门已出分课程改为进行中，并清除已有成绩。是否继续？",
  weightedAverage:"均分",addCourseLabel:"添加课程",languageLabel:"Language",
  courseCount:"{count} 门课程",
- footer:"S1 与 S2 的 GPA 分别计算，按课程学分加权；College Readiness 计入 GPA。数据仅保存在此浏览器中。",
+ footer:"S1 与 S2 的 GPA 分别计算，按课程学分加权；College Readiness 已自动排除。数据仅保存在此浏览器中。",
  heroSubtitle:"分别记录 S1 / S2 成绩，实时查看每个学期的 GPA。",
- importNote:"粘贴复制的 PowerSchool 成绩页面；S1 与 S2 会分别识别，重复导入时按课程合并，另一学期不受影响。College Readiness 计入 GPA。",
+ importNote:"粘贴复制的 PowerSchool 成绩页面；S1 与 S2 会分别识别，重复导入时按课程合并，另一学期不受影响。College Readiness 会自动跳过。",
  guideStep4Title:"4. 合并新学期成绩",
  guideStep4Text:"再次导入时会合并到同一门课程，本次未识别到的学期会保留原成绩。"
 });
